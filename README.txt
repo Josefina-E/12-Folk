@@ -1,35 +1,34 @@
-# 12-Folk — Fólkayvirlitið prototype
+## Development setup
 
-A course prototype for registering persons, updating addresses,
-and providing person information to other institutions through
-X-Road.
+### 1. Connect to the API VM
 
-## Technology choices
+Connect through SSH:
 
-- Python: application programming language.
-- Flask: framework for implementing the REST API.
-- SQLite: local storage for prototype data.
-- Flask-SQLAlchemy: integration between the application and database.
+    ssh folk12@192.168.9.113
 
-## Reasons for the choices
+### 2. Open the project
 
-Flask allows us to implement and test REST endpoints that return
-JSON responses.
+The project directory is:
 
-SQLite provides database storage without requiring a separate
-database service, keeping the prototype setup simple.
+    /home/folk12/12-Folk
 
-## Deployment design
+### 3. Activate the virtual environment
 
-The application runs on our API VM.
+    cd /home/folk12/12-Folk
+    source venv/bin/activate
 
-A separate VM runs the X-Road Security Server, which forwards
-authorized inter-agency requests to the application.
+### 4. Install dependencies
 
-The SQLite database stays on the API VM and is not committed
-to the repository.
+    pip install -r requirements.txt
 
-## Prototype data
+### 5. Apply database migrations
 
-Use fictional person data only. Do not commit real registry
-information, database files, passwords, or private keys.
+    flask --app run.py db upgrade
+
+### 6. Start the application
+
+    python run.py
+
+The API runs on port 5000.
+
+Press CTRL+C to stop the development server.
