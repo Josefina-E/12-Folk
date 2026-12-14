@@ -26,7 +26,7 @@ def create_app():
     @app.route("/")
     def home():
         return {
-            "message": "Fólkayvirlitið API is running!"
+            "message": "Folkayvirlitid API is running!"
         }
 
     return app
