@@ -1,0 +1,170 @@
+def test_add_address(client):
+    # First create a person
+    client.post("/api/persons", json={
+        "personal_id": "TEST003",
+        "first_name": "Maria",
+        "last_name": "Test"
+    })
+
+    # Add an address
+    response = client.post(
+        "/api/persons/TEST003/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Torshavn",
+            "street": "Testargota",
+            "house_number": "1",
+            "postal_code": "100",
+            "municipality": "Torshavn"
+        }
+    )
+
+    assert response.status_code == 201
+    assert response.json["address"]["street"] == "Testargota"
+    assert response.json["address"]["house_number"] == "1"
+
+
+def test_add_duplicate_address(client):
+    client.post("/api/persons", json={
+        "personal_id": "TEST004",
+        "first_name": "Peter",
+        "last_name": "Test"
+    })
+
+    address_data = {
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    }
+
+    first_response = client.post(
+        "/api/persons/TEST004/address",
+        json=address_data
+    )
+
+    second_response = client.post(
+        "/api/persons/TEST004/address",
+        json=address_data
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 409
+
+def test_add_address_to_non_existing_person(client):
+    response = client.post(
+        "/api/persons/TEST999/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Torshavn",
+            "street": "Testargota",
+            "house_number": "1",
+            "postal_code": "100",
+            "municipality": "Torshavn"
+        }
+    )
+
+    assert response.status_code == 404
+    assert response.json == {"404": "Person not found"}
+
+def test_update_address(client):
+    # Create person
+    client.post("/api/persons", json={
+        "personal_id": "TEST007",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    # Add original address
+    client.post("/api/persons/TEST007/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    # Update address
+    response = client.put(
+        "/api/persons/TEST007/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": "Nyggjagota",
+            "house_number": "5",
+            "postal_code": "700",
+            "municipality": "Klaksvik"
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json["person"]["address"]["town"] == "Klaksvik"
+    assert response.json["person"]["address"]["street"] == "Nyggjagota"
+    assert response.json["address_change"]["old_address"]["street"] == "Testargota"
+    assert response.json["address_change"]["new_address"]["street"] == "Nyggjagota"
+
+def test_update_address_without_existing_address(client):
+    # Create person without an address
+    client.post("/api/persons", json={
+        "personal_id": "TEST008",
+        "first_name": "Peter",
+        "last_name": "Test"
+    })
+
+    response = client.put(
+        "/api/persons/TEST008/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Torshavn",
+            "street": "Testargota",
+            "house_number": "1",
+            "postal_code": "100",
+            "municipality": "Torshavn"
+        }
+    )
+
+    assert response.status_code == 409
+
+def test_add_address_missing_field(client):
+    # Create person
+    client.post("/api/persons", json={
+        "personal_id": "TEST009",
+        "first_name": "Maria",
+        "last_name": "Test"
+    })
+
+    # Add address without municipality
+    response = client.post(
+        "/api/persons/TEST009/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Torshavn",
+            "street": "Testargota",
+            "house_number": "1",
+            "postal_code": "100"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "municipality is required"
+    }
+
+def test_update_address_for_non_existing_person(client):
+    response = client.put(
+        "/api/persons/TEST999/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Torshavn",
+            "street": "Testargota",
+            "house_number": "1",
+            "postal_code": "100",
+            "municipality": "Torshavn"
+        }
+    )
+
+    assert response.status_code == 404
+    assert response.json == {"404": "Person not found"}
