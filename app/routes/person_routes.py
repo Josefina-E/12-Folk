@@ -1,23 +1,28 @@
 import re
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 from app.models.person import Person
 from app.models.address import Address
 from app.models.address_change import AddressChange
 from app.database import db
+from app.security.xroad import get_requesting_agency
+from app.services.person_lookup import (
+    build_person_response, get_person_data, is_valid_personal_id,
+)
 from datetime import datetime
+
 
 def validate_personal_id(personal_id):
     # Check format: DDMMYY-XXX
     if not isinstance(personal_id, str):
         return False
-    
+
     if not re.fullmatch(r"\d{6}-\d{3}", personal_id):
         return False
 
     digits = personal_id.replace("-", "")
 
-    #Check whether the birth date is vaild
+    # Check whether the birth date is vaild
     day = int(digits[0:2])
     month = int(digits[2:4])
     year = int(digits[4:6])
@@ -51,7 +56,9 @@ def validate_personal_id(personal_id):
 
     return total % 11 == 0
 
+
 person_bp = Blueprint("persons", __name__)
+
 
 def validate_person_data(data):
     if not isinstance(data, dict):
@@ -91,6 +98,8 @@ def validate_person_data(data):
     return cleaned_data, None
 
 # GET all persons
+
+
 @person_bp.route("/api/persons", methods=["GET"])
 def get_persons():
     persons = Person.query.all()
@@ -101,14 +110,32 @@ def get_persons():
 # GET one person by personal ID
 @person_bp.route("/api/persons/<personal_id>", methods=["GET"])
 def get_person(personal_id):
-    person = Person.query.filter_by(
-        personal_id=personal_id
-    ).first()
+    # Check the caller first: do not reveal whether a person exists to strangers.
+    agency = get_requesting_agency()
+    if agency is None:
+        return _lookup_response({"403": "Access denied"}, 403)
 
-    if not person:
-        return jsonify({"404": "Person not found"}), 404
+    if not is_valid_personal_id(personal_id):
+        return _lookup_response({"400": "Invalid personal ID"}, 400)
 
-    return jsonify(person.to_dict()), 200
+    try:
+        person = get_person_data(personal_id)
+        if person is None:
+            return _lookup_response({"404": "Person not found"}, 404)
+        return _lookup_response(build_person_response(person, agency), 200)
+    except Exception as error:
+        db.session.rollback()
+        # Log only the error type, not private person data or exception text.
+        current_app.logger.error(
+            "Person lookup failed (%s)", type(error).__name__)
+        return _lookup_response({"500": "Unable to retrieve person information"}, 500)
+
+
+def _lookup_response(payload, status):
+    response = jsonify(payload)
+    # Prevent an intermediary from reusing one agency's private response.
+    response.headers["Cache-Control"] = "no-store"
+    return response, status
 
 
 # POST a new person
@@ -156,7 +183,7 @@ def add_address(personal_id):
         return jsonify({"404": "Person not found"}), 404
 
     data = request.get_json(silent=True)
-    
+
     if data is None:
         return jsonify({"400": "JSON data is required"}), 400
 
@@ -251,6 +278,8 @@ def update_address(personal_id):
     }), 200
 
 # GET address history for a person
+
+
 @person_bp.route("/api/persons/<personal_id>/address-history", methods=["GET"])
 def get_address_history(personal_id):
     person = Person.query.filter_by(

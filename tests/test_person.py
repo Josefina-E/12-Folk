@@ -55,14 +55,24 @@ def test_get_one_person(client):
         "last_name": "Petersen"
     })
 
-    response = client.get("/api/persons/010190-002")
+    response = client.get(
+        "/api/persons/010190-002",
+        headers={"X-Road-Client": "DEV/GOV/TAKS/API"},
+    )
 
     assert response.status_code == 200
-    assert response.json["personal_id"] == "010190-002"
-    assert response.json["first_name"] == "Anna"
+    assert response.json == {
+        "first_name": "Anna",
+        "middle_name": "",
+        "last_name": "Petersen",
+        "address": None,
+    }
 
 def test_get_non_existing_person(client):
-    response = client.get("/api/persons/999999-999")
+    response = client.get(
+        "/api/persons/999999-999",
+        headers={"X-Road-Client": "DEV/GOV/TAKS/API"},
+    )
 
     assert response.status_code == 404
     assert response.json == {"404": "Person not found"}

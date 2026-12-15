@@ -1,0 +1,8 @@
+# Minimal dependencies for the person-lookup implementation and its tests.
+# Kept separate from the uploaded full requirements.txt.
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+Flask-Migrate>=4,<5
+SQLAlchemy>=2.0,<3
+pytest>=8,<10
+gunicorn>=23,<24

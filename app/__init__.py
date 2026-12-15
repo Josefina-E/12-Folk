@@ -1,6 +1,11 @@
+import os
+from ipaddress import ip_network
+from pathlib import Path
+
 from flask import Flask
 from flask_migrate import Migrate
 
+from app.commands import register_commands
 from app.database import db
 from app.routes.person_routes import person_bp
 from app.models.person import Person
@@ -13,25 +18,54 @@ migrate = Migrate()
 def create_app(test_config=None):
     app = Flask(__name__)
 
-    # Default configuration
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///persons.db"
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    clients = {}
+    for variable, agency in (
+        ("XROAD_AKSTOVAN_CLIENT", "akstovan"),
+        ("XROAD_TAKS_CLIENT", "taks"),
+    ):
+        client_id = os.environ.get(variable, "").strip()
+        if client_id:
+            if client_id in clients:
+                raise ValueError(
+                    "Agency subsystem identifiers must be distinct")
+            clients[client_id] = agency
 
-    # Override configuration when testing
-    if test_config:
+    app.config.from_mapping(
+        SQLALCHEMY_DATABASE_URI=os.environ.get(
+            "DATABASE_URL", "sqlite:///persons.db"
+        ),
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        PERSON_LOOKUP_MODE=os.environ.get("PERSON_LOOKUP_MODE", "stub"),
+        XROAD_CLIENT_AGENCIES=clients,
+        # Empty by default: unconfigured requests must fail closed.
+        XROAD_TRUSTED_PROXIES=[
+            value.strip()
+            for value in os.environ.get("XROAD_TRUSTED_PROXIES", "").split(",")
+            if value.strip()
+        ],
+    )
+    if test_config is not None:
         app.config.update(test_config)
 
-    # Connect database to Flask
+    if app.config["PERSON_LOOKUP_MODE"] not in {"stub", "database"}:
+        raise ValueError("PERSON_LOOKUP_MODE must be stub or database")
+    for value in app.config["XROAD_TRUSTED_PROXIES"]:
+        ip_network(value, strict=False)
+    if any(
+        agency not in {"akstovan", "taks"}
+        for agency in app.config["XROAD_CLIENT_AGENCIES"].values()
+    ):
+        raise ValueError(
+            "XROAD_CLIENT_AGENCIES contains an unsupported agency")
+
+    Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     db.init_app(app)
     migrate.init_app(app, db)
-
-    # Register API routes
     app.register_blueprint(person_bp)
+    register_commands(app)
 
     @app.route("/")
     def home():
-        return {
-            "message": "Folkayvirlitid API is running!"
-        }
+        return {"message": "Folkayvirlitid API is running!"}
 
     return app
