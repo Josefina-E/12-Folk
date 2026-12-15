@@ -1,3 +1,4 @@
+
 from flask import Flask
 from flask_migrate import Migrate
 
@@ -9,12 +10,17 @@ from app.models.address_change import AddressChange
 
 migrate = Migrate()
 
-def create_app():
+
+def create_app(test_config=None):
     app = Flask(__name__)
 
-    # SQLite database
+    # Default configuration
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///persons.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    # Override configuration when testing
+    if test_config:
+        app.config.update(test_config)
 
     # Connect database to Flask
     db.init_app(app)

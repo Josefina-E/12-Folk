@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.database import db
 
@@ -28,7 +28,7 @@ class AddressChange(db.Model):
     change_date = db.Column(
         db.DateTime,
         nullable=False,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
 
     person = db.relationship("Person", backref="address_changes")
