@@ -1,11 +1,94 @@
+import re
+
 from flask import Blueprint, request, jsonify
 from app.models.person import Person
 from app.models.address import Address
 from app.models.address_change import AddressChange
 from app.database import db
+from datetime import datetime
+
+def validate_personal_id(personal_id):
+    # Check format: DDMMYY-XXX
+    if not isinstance(personal_id, str):
+        return False
+    
+    if not re.fullmatch(r"\d{6}-\d{3}", personal_id):
+        return False
+
+    digits = personal_id.replace("-", "")
+
+    #Check whether the birth date is vaild
+    day = int(digits[0:2])
+    month = int(digits[2:4])
+    year = int(digits[4:6])
+    personal_id = int(digits[6])
+
+    if personal_id <= 4:
+        possible_years = [1900 + year]
+    else:
+        possible_years = [1900 + year, 2000 + year]
+
+    valid_date = False
+
+    for full_year in possible_years:
+        try:
+            datetime(full_year, month, day)
+            valid_date = True
+            break
+        except ValueError:
+            continue
+
+    if not valid_date:
+        return False
+
+    # Modulus-11 check
+    weights = [3, 2, 7, 6, 5, 4, 3, 2, 1]
+
+    total = sum(
+        int(digit) * weight
+        for digit, weight in zip(digits, weights)
+    )
+
+    return total % 11 == 0
 
 person_bp = Blueprint("persons", __name__)
 
+def validate_person_data(data):
+    if not isinstance(data, dict):
+        return None, "Request body must be a JSON object"
+
+    field_lengths = {
+        "personal_id": 10,
+        "first_name": 100,
+        "middle_name": 100,
+        "last_name": 100,
+        "occupation": 100
+    }
+
+    required_fields = ["personal_id", "first_name", "last_name"]
+
+    cleaned_data = {}
+
+    for field, max_length in field_lengths.items():
+        value = data.get(field, "")
+
+        if not isinstance(value, str):
+            return None, f"{field} must be text"
+
+        value = value.strip()
+
+        if field in required_fields and not value:
+            return None, f"{field} is required"
+
+        if len(value) > max_length:
+            return None, f"{field} must not exceed {max_length} characters"
+
+        cleaned_data[field] = value
+
+    if not validate_personal_id(cleaned_data["personal_id"]):
+        return None, "personal_id must be a valid Faroese personal ID"
+
+    return cleaned_data, None
 
 # GET all persons
 @person_bp.route("/api/persons", methods=["GET"])
@@ -33,28 +116,27 @@ def get_person(personal_id):
 def add_person():
     data = request.get_json(silent=True)
 
-    if not data:
+    if data is None:
         return jsonify({"400": "JSON data is required"}), 400
 
-    required_fields = ["personal_id", "first_name", "last_name"]
+    cleaned_data, error = validate_person_data(data)
 
-    for field in required_fields:
-        if not data.get(field):
-           return jsonify({"400": f"{field} is required"}), 400
+    if error:
+        return jsonify({"400": error}), 400
 
     existing_person = Person.query.filter_by(
-        personal_id=data["personal_id"]
+        personal_id=cleaned_data["personal_id"]
     ).first()
 
     if existing_person:
         return jsonify({"409": "Person already exists"}), 409
 
     person = Person(
-        personal_id=data["personal_id"],
-        first_name=data["first_name"],
-        middle_name=data.get("middle_name", ""),
-        last_name=data["last_name"],
-        occupation=data.get("occupation", "")
+        personal_id=cleaned_data["personal_id"],
+        first_name=cleaned_data["first_name"],
+        middle_name=cleaned_data.get("middle_name", ""),
+        last_name=cleaned_data["last_name"],
+        occupation=cleaned_data.get("occupation", "")
     )
 
     db.session.add(person)
@@ -75,9 +157,9 @@ def add_address(personal_id):
 
     data = request.get_json(silent=True)
     
-    if not data:
-        return jsonify({"400": "JSON data is required"}), 400    
-    
+    if data is None:
+        return jsonify({"400": "JSON data is required"}), 400
+
     if person.address:
         return jsonify({"409": "Person already has an address"}), 409
 

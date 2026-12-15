@@ -1,14 +1,14 @@
 def test_add_address(client):
     # First create a person
     client.post("/api/persons", json={
-        "personal_id": "TEST003",
+        "personal_id": "010190-002",
         "first_name": "Maria",
-        "last_name": "Test"
+        "last_name": "Marolla"
     })
 
     # Add an address
     response = client.post(
-        "/api/persons/TEST003/address",
+        "/api/persons/010190-002/address",
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",
@@ -26,9 +26,9 @@ def test_add_address(client):
 
 def test_add_duplicate_address(client):
     client.post("/api/persons", json={
-        "personal_id": "TEST004",
+        "personal_id": "020190-000",
         "first_name": "Peter",
-        "last_name": "Test"
+        "last_name": "Larsen"
     })
 
     address_data = {
@@ -41,12 +41,12 @@ def test_add_duplicate_address(client):
     }
 
     first_response = client.post(
-        "/api/persons/TEST004/address",
+        "/api/persons/020190-000/address",
         json=address_data
     )
 
     second_response = client.post(
-        "/api/persons/TEST004/address",
+        "/api/persons/020190-000/address",
         json=address_data
     )
 
@@ -55,7 +55,7 @@ def test_add_duplicate_address(client):
 
 def test_add_address_to_non_existing_person(client):
     response = client.post(
-        "/api/persons/TEST999/address",
+        "/api/persons/060190-001/address",
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",
@@ -72,13 +72,13 @@ def test_add_address_to_non_existing_person(client):
 def test_update_address(client):
     # Create person
     client.post("/api/persons", json={
-        "personal_id": "TEST007",
+        "personal_id": "030190-009",
         "first_name": "Anna",
-        "last_name": "Test"
+        "last_name": "Petersen"
     })
 
     # Add original address
-    client.post("/api/persons/TEST007/address", json={
+    client.post("/api/persons/030190-009/address", json={
         "country": "Faroe Islands",
         "town": "Torshavn",
         "street": "Testargota",
@@ -89,7 +89,7 @@ def test_update_address(client):
 
     # Update address
     response = client.put(
-        "/api/persons/TEST007/address",
+        "/api/persons/030190-009/address",
         json={
             "country": "Faroe Islands",
             "town": "Klaksvik",
@@ -109,13 +109,13 @@ def test_update_address(client):
 def test_update_address_without_existing_address(client):
     # Create person without an address
     client.post("/api/persons", json={
-        "personal_id": "TEST008",
+        "personal_id": "040190-007",
         "first_name": "Peter",
-        "last_name": "Test"
+        "last_name": "Larsen"
     })
 
     response = client.put(
-        "/api/persons/TEST008/address",
+        "/api/persons/040190-007/address",
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",
@@ -131,14 +131,14 @@ def test_update_address_without_existing_address(client):
 def test_add_address_missing_field(client):
     # Create person
     client.post("/api/persons", json={
-        "personal_id": "TEST009",
+        "personal_id": "050190-005",
         "first_name": "Maria",
-        "last_name": "Test"
+        "last_name": "Marolla"
     })
 
     # Add address without municipality
     response = client.post(
-        "/api/persons/TEST009/address",
+        "/api/persons/050190-005/address",
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",
@@ -155,7 +155,7 @@ def test_add_address_missing_field(client):
 
 def test_update_address_for_non_existing_person(client):
     response = client.put(
-        "/api/persons/TEST999/address",
+        "/api/persons/060190-001/address",
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",

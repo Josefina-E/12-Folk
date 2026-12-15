@@ -7,23 +7,23 @@ def test_get_all_persons_empty(client):
 
 def test_create_person(client):
     response = client.post("/api/persons", json={
-        "personal_id": "TEST001",
+        "personal_id": "010190-002",
         "first_name": "Anna",
         "middle_name": "Maria",
-        "last_name": "Test",
-        "occupation": "Student"
+        "last_name": "Petersen",
+        "occupation": "Nurse"
     })
 
     assert response.status_code == 201
-    assert response.json["personal_id"] == "TEST001"
+    assert response.json["personal_id"] == "010190-002"
     assert response.json["first_name"] == "Anna"
 
 
 def test_create_duplicate_person(client):
     person_data = {
-        "personal_id": "TEST001",
+        "personal_id": "010190-002",
         "first_name": "Anna",
-        "last_name": "Test"
+        "last_name": "Petersen"
     }
 
     first_response = client.post(
@@ -39,7 +39,7 @@ def test_create_duplicate_person(client):
 
 def test_create_person_missing_last_name(client):
     response = client.post("/api/persons", json={
-        "personal_id": "TEST002",
+        "personal_id": "020190-001",
         "first_name": "Peter"
     })
 
@@ -50,19 +50,19 @@ def test_create_person_missing_last_name(client):
 
 def test_get_one_person(client):
     client.post("/api/persons", json={
-        "personal_id": "TEST006",
+        "personal_id": "010190-002",
         "first_name": "Anna",
-        "last_name": "Test"
+        "last_name": "Petersen"
     })
 
-    response = client.get("/api/persons/TEST006")
+    response = client.get("/api/persons/010190-002")
 
     assert response.status_code == 200
-    assert response.json["personal_id"] == "TEST006"
+    assert response.json["personal_id"] == "010190-002"
     assert response.json["first_name"] == "Anna"
 
 def test_get_non_existing_person(client):
-    response = client.get("/api/persons/TEST999")
+    response = client.get("/api/persons/999999-999")
 
     assert response.status_code == 404
     assert response.json == {"404": "Person not found"}
@@ -72,3 +72,75 @@ def test_create_person_empty_body(client):
 
     assert response.status_code == 400
     assert response.json == {"400": "JSON data is required"}
+
+def test_create_person_with_json_list(client):
+    response = client.post("/api/persons", json=[])
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "Request body must be a JSON object"
+    }
+
+
+def test_create_person_with_whitespace_name(client):
+    response = client.post("/api/persons", json={
+        "personal_id": "020190-001",
+        "first_name": "   ",
+        "last_name": "Larsen"
+    })
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "first_name is required"
+    }
+
+
+def test_create_person_with_number_as_name(client):
+    response = client.post("/api/persons", json={
+        "personal_id": "030190-003",
+        "first_name": 123,
+        "last_name": "Joensen"
+    })
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "first_name must be text"
+    }
+
+
+def test_create_person_with_long_personal_id(client):
+    response = client.post("/api/persons", json={
+        "personal_id": "040190-0040",
+        "first_name": "Anna",
+        "last_name": "Jacobsen"
+    })
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "personal_id must not exceed 10 characters"
+    }
+
+def test_create_person_with_long_first_name(client):
+    response = client.post("/api/persons", json={
+        "personal_id": "050190-007",
+        "first_name": "A" * 101,
+        "last_name": "Poulsen"
+    })
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "first_name must not exceed 100 characters"
+    }
+
+
+def test_create_person_strips_whitespace(client):
+    response = client.post("/api/persons", json={
+        "personal_id": " 010190-002 ",
+        "first_name": " Anna ",
+        "last_name": " Larsen "
+    })
+
+    assert response.status_code == 201
+    assert response.json["personal_id"] == "010190-002"
+    assert response.json["first_name"] == "Anna"
+    assert response.json["last_name"] == "Larsen"

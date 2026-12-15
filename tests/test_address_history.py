@@ -1,8 +1,8 @@
 def test_get_address_history(client):
     client.post("/api/persons", json={
-        "personal_id": "TEST005",
+        "personal_id": "030190-009",
         "first_name": "Anna",
-        "last_name": "Test"
+        "last_name": "Petersen"
     })
 
     first_address = {
@@ -24,19 +24,19 @@ def test_get_address_history(client):
     }
 
     client.post(
-        "/api/persons/TEST005/address",
+        "/api/persons/030190-009/address",
         json=first_address
     )
 
     update_response = client.put(
-        "/api/persons/TEST005/address",
+        "/api/persons/030190-009/address",
         json=second_address
     )
 
     assert update_response.status_code == 200
 
     history_response = client.get(
-        "/api/persons/TEST005/address-history"
+        "/api/persons/030190-009/address-history"
     )
 
     assert history_response.status_code == 200
@@ -47,13 +47,13 @@ def test_get_address_history(client):
 def test_get_empty_address_history(client):
     # Create person without changing address
     client.post("/api/persons", json={
-        "personal_id": "TEST010",
+        "personal_id": "040190-007",
         "first_name": "Peter",
-        "last_name": "Test"
+        "last_name": "Larsen"
     })
 
     response = client.get(
-        "/api/persons/TEST010/address-history"
+        "/api/persons/040190-007/address-history"
     )
 
     assert response.status_code == 200
