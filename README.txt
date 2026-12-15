@@ -34,6 +34,7 @@ to the repository.
 Use fictional person data only. Do not commit real registry
 information, database files, passwords, or private keys.
 
+
 ## Development setup
 
 ### 1. Connect to the API VM
@@ -50,7 +51,7 @@ The project directory is:
 
 ### 3. Activate the virtual environment
 
-    cd /home/folk12/12-Folk
+    cd 12-Folk
     source venv/bin/activate
 
 ### 4. Install dependencies
