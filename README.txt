@@ -51,7 +51,7 @@ The project directory is:
 
 ### 3. Activate the virtual environment
 
-    cd 12-Folk
+    cd /home/folk12/12-Folk
     source venv/bin/activate
 
 ### 4. Install dependencies
