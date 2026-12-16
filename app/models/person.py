@@ -9,8 +9,9 @@ class Person(db.Model):
     middle_name = db.Column(db.String(100), default="")
     last_name = db.Column(db.String(100), nullable=False)
     occupation = db.Column(db.String(100), default="")
-    date_of_birth = db.Column(db.Date, nullable=True)
-    place_of_birth = db.Column(db.String(150), nullable=True)
+    gender = db.Column(db.String(50), nullable=False)
+    date_of_birth = db.Column(db.Date, nullable=False)
+    place_of_birth = db.Column(db.String(150), nullable=False)
 
     address_id = db.Column(
         db.Integer,
