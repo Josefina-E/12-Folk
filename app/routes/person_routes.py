@@ -296,3 +296,24 @@ def get_address_history(personal_id):
     return jsonify([
         change.to_dict() for change in address_changes
     ]), 200
+
+
+# Internal person search for the local prototype
+@person_bp.route("/api/internal/persons/<personal_id>", methods=["GET"])
+def search_person(personal_id):
+
+    # Disabled unless explicitly enabled for local testing
+    if not current_app.config.get("LOCAL_GUI_TESTING", False):
+        return jsonify({"403": "Access denied"}), 403
+
+    if not validate_personal_id(personal_id):
+        return jsonify({"400": "Invalid personal ID"}), 400
+
+    person = Person.query.filter_by(
+        personal_id=personal_id
+    ).first()
+
+    if not person:
+        return jsonify({"404": "Person not found"}), 404
+
+    return _lookup_response(person.to_dict(), 200)

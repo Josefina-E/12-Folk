@@ -1,0 +1,66 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260">
+
+    <circle cx="220" cy="130" r="115" fill="#d0e1d0"/>
+    <circle cx="355" cy="40" r="18" fill="#ead9a8"/>
+
+    <!-- Personal identification card -->
+
+    <rect x="40" y="35" width="145" height="185"
+          rx="15" fill="#ffffff" stroke="#aac6b5"
+          stroke-width="2"/>
+
+    <rect x="57" y="55" width="55" height="60"
+          rx="8" fill="#dcebe3"/>
+
+    <circle cx="84" cy="75" r="12" fill="#609380"/>
+
+    <path d="M63 106 Q84 78 105 106" fill="#609380"/>
+
+    <g fill="#b4c9bd">
+        <rect x="124" y="62" width="44" height="6" rx="3"/>
+        <rect x="124" y="80" width="44" height="6" rx="3"/>
+        <rect x="124" y="98" width="44" height="6" rx="3"/>
+    </g>
+
+    <g fill="#d5e3da">
+        <rect x="57" y="135" width="110" height="7" rx="3"/>
+        <rect x="57" y="155" width="110" height="7" rx="3"/>
+        <rect x="57" y="175" width="110" height="7" rx="3"/>
+        <rect x="57" y="195" width="110" height="7" rx="3"/>
+    </g>
+
+    <!-- Adult -->
+
+    <circle cx="247" cy="76" r="24" fill="#d7ac8b"/>
+
+    <path d="M223 75 Q215 39 250 45 Q281 48 271 82
+             L259 60 L227 68Z" fill="#344e43"/>
+
+    <path d="M211 130 Q211 105 247 105 Q283 105 285 130
+             L291 195 L203 195Z" fill="#427967"/>
+
+    <path d="M224 191 L217 243 M270 191 L279 243"
+          stroke="#304f48" stroke-width="18"
+          stroke-linecap="round"/>
+
+    <!-- Child -->
+
+    <circle cx="337" cy="126" r="18" fill="#e6b89a"/>
+
+    <path d="M318 125 Q316 99 337 101 Q360 100 356 129
+             L345 115 L320 121Z" fill="#795e46"/>
+
+    <rect x="315" y="147" width="45" height="58"
+          rx="15" fill="#d2a45f"/>
+
+    <path d="M326 201 L324 243 M349 201 L354 243"
+          stroke="#536c61" stroke-width="12"
+          stroke-linecap="round"/>
+
+    <!-- Ground -->
+
+    <path d="M25 250 H395" stroke="#9eb8a7"
+          stroke-width="2" stroke-linecap="round"/>
+
+</svg>

@@ -2,7 +2,7 @@ import os
 from ipaddress import ip_network
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, render_template
 from flask_migrate import Migrate
 
 from app.commands import register_commands
@@ -17,6 +17,10 @@ migrate = Migrate()
 
 def create_app(test_config=None):
     app = Flask(__name__)
+
+    app.config["LOCAL_GUI_TESTING"] = (
+    os.environ.get("LOCAL_GUI_TESTING") == "1"
+    )
 
     clients = {}
     for variable, agency in (
@@ -65,7 +69,15 @@ def create_app(test_config=None):
     register_commands(app)
 
     @app.route("/")
-    def home():
-        return {"message": "Folkayvirlitid API is running!"}
+    def index():
+        return render_template("index.html")
+
+    @app.route("/add-person")
+    def add_person_page():
+        return render_template("add_person.html")
+
+    @app.route("/manage-address")
+    def manage_address():
+        return render_template("manage_address.html")
 
     return app

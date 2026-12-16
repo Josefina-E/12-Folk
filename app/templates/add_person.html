@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register person | Fólkayvirlitið</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+
+            <a href="/" class="logo"
+               style="display: flex; align-items: center; gap: 10px;">
+
+                <img src="{{ url_for('static', filename='images/logo.svg') }}"
+                     alt=""
+                     style="width: 32px; height: 32px; flex-shrink: 0;">
+
+                <span>Fólkayvirlitið</span>
+
+            </a>
+
+            <nav class="navigation">
+                <a href="/">Home</a>
+                <a href="/#person-search" class="active">Persons</a>
+                <a href="/#registry-services">Addresses</a>
+                <a href="/#statistics">Statistics</a>
+            </nav>
+
+            <button class="api-link" disabled>API docs</button>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <a href="/" class="back-link">
+            ← Back to home
+        </a>
+
+        <!-- Registration form -->
+        <section class="form-card">
+
+            <div class="form-heading">
+
+                <div class="card-icon">
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                        <path d="M19 8v6M16 11h6"/>
+
+                    </svg>
+                </div>
+
+                <h1>Register person</h1>
+
+            </div>
+
+            <p class="form-description">
+                Enter the personal information below
+                to register a new person.
+            </p>
+
+            <form id="add-person-form">
+
+                <!-- Personal ID -->
+                <div class="form-group">
+
+                    <label for="personal_id">
+                        Personal ID *
+                    </label>
+
+                    <input type="text"
+                           id="personal_id"
+                           name="personal_id"
+                           placeholder="DDMMYY-XXX"
+                           maxlength="10"
+                           pattern="[0-9]{6}-[0-9]{3}"
+                           required>
+
+                </div>
+
+                <!-- First name -->
+                <div class="form-group">
+
+                    <label for="first_name">
+                        First name *
+                    </label>
+
+                    <input type="text"
+                           id="first_name"
+                           name="first_name"
+                           placeholder="Enter first name"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <!-- Middle name -->
+                <div class="form-group">
+
+                    <label for="middle_name">
+                        Middle name
+                    </label>
+
+                    <input type="text"
+                           id="middle_name"
+                           name="middle_name"
+                           placeholder="Enter middle name"
+                           maxlength="100">
+
+                </div>
+
+                <!-- Last name -->
+                <div class="form-group">
+
+                    <label for="last_name">
+                        Last name *
+                    </label>
+
+                    <input type="text"
+                           id="last_name"
+                           name="last_name"
+                           placeholder="Enter last name"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <!-- Occupation -->
+                <div class="form-group">
+
+                    <label for="occupation">
+                        Occupation
+                    </label>
+
+                    <input type="text"
+                           id="occupation"
+                           name="occupation"
+                           placeholder="Enter occupation"
+                           maxlength="100">
+
+                </div>
+
+                <p class="required-note">
+                    * Required fields
+                </p>
+
+                <!-- Success and error messages -->
+                <div id="form-message" role="status"></div>
+
+                <!-- Form buttons -->
+                <div class="form-actions">
+
+                    <a href="/" class="secondary-button">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="primary-button"
+                            disabled>
+                        Register person
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div class="footer-container">
+            <h3>Fólkayvirlitið</h3>
+            <p>Population Registry · 12-Folk</p>
+        </div>
+
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/add_person.js') }}"
+            defer></script>
+
+</body>
+</html>

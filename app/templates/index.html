@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fólkayvirlitið</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+
+            <a href="/" class="logo"
+               style="display: flex; align-items: center; gap: 10px;">
+
+                <img src="{{ url_for('static', filename='images/logo.svg') }}"
+                     alt=""
+                     style="width: 32px; height: 32px; flex-shrink: 0;">
+
+                <span>Fólkayvirlitið</span>
+
+            </a>
+
+            <nav class="navigation">
+                <a href="/" class="active">Home</a>
+                <a href="#person-search">Persons</a>
+                <a href="#registry-services">Addresses</a>
+                <a href="#statistics">Statistics</a>
+            </nav>
+
+            <button class="api-link" disabled>API docs</button>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Welcome section -->
+        <section class="hero">
+
+            <div class="hero-content">
+                <span class="hero-label">Population Registry</span>
+
+                <h1>Welcome to Fólkayvirlitið</h1>
+
+                <p>
+                    A central registry for persons,
+                    addresses and population information.
+                </p>
+            </div>
+
+            <div class="hero-image">
+                <img src="{{ url_for('static', filename='images/population.svg') }}"
+                     alt="Population registry illustration">
+            </div>
+
+        </section>
+
+        <!-- Person search -->
+        <section class="search-section" id="person-search">
+
+            <h2>Find a person</h2>
+
+            <p>Enter a personal ID to search the registry.</p>
+
+            <form id="search-form" class="search-form">
+
+                <input
+                    type="text"
+                    id="personal-id"
+                    name="personal_id"
+                    aria-label="Personal ID"
+                    placeholder="DDMMYY-XXX"
+                    maxlength="10"
+                    required
+                >
+
+                <button type="submit" disabled>
+                    Search
+                </button>
+
+            </form>
+
+            <div id="search-result"></div>
+
+        </section>
+
+        <!-- Registry services -->
+        <section id="registry-services">
+
+            <h2>Registry services</h2>
+
+            <div class="card-grid">
+
+                <!-- Register person -->
+                <button class="service-card" 
+                        onclick="window.location.href='/add-person'">
+
+                    <div class="card-icon">
+                        <svg width="24" height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
+                            <path d="M19 8v6M16 11h6"/>
+
+                        </svg>
+                    </div>
+
+                    <h3>Register person</h3>
+
+                    <p>Add a new person to the registry.</p>
+
+                    <span class="card-arrow">→</span>
+
+                </button>
+
+                <!-- Manage addresses -->
+                <button class="service-card" 
+                        onclick="window.location.href='/manage-address'">
+
+                    <div class="card-icon">
+                        <svg width="24" height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M3 10l9-7 9 7"/>
+                            <path d="M5 9v12h14V9"/>
+                            <path d="M9 21v-8h6v8"/>
+
+                        </svg>
+                    </div>
+
+                    <h3>Manage addresses</h3>
+
+                    <p>Register or update a person's address.</p>
+
+                    <span class="card-arrow">→</span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Statistics -->
+        <section id="statistics">
+
+            <h2>Statistics</h2>
+
+            <div class="card-grid">
+
+                <!-- Akstovan -->
+                <button class="service-card" disabled>
+
+                    <div class="card-icon">
+                        <svg width="24" height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M5 11l2-6h10l2 6"/>
+                            <rect x="3" y="11"
+                                  width="18" height="7" rx="2"/>
+                            <path d="M5 18v3M19 18v3"/>
+                            <path d="M7 14h1M16 14h1"/>
+
+                        </svg>
+                    </div>
+
+                    <h3>Akstovan</h3>
+
+                    <p>Vehicle statistics</p>
+
+                    <span class="card-arrow">→</span>
+
+                </button>
+
+                <!-- TAKS -->
+                <button class="service-card" disabled>
+
+                    <div class="card-icon">
+                        <svg width="24" height="24"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M3 3v18h18"/>
+                            <path d="M7 17v-5M12 17V7M17 17V4"/>
+
+                        </svg>
+                    </div>
+
+                    <h3>TAKS</h3>
+
+                    <p>Tax statistics</p>
+
+                    <span class="card-arrow">→</span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div class="footer-container">
+            <h3>Fólkayvirlitið</h3>
+            <p>Population Registry · 12-Folk</p>
+        </div>
+
+    </footer>
+
+<script src="{{ url_for('static', filename='js/search_person.js') }}"
+        defer></script>
+
+</body>
+</html>
