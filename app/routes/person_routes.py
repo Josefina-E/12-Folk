@@ -146,6 +146,9 @@ def add_person():
     if data is None:
         return jsonify({"400": "JSON data is required"}), 400
 
+    if not isinstance(data, dict):
+        return jsonify({"400": "request body must be a JSON object"}), 400
+
     cleaned_data, error = validate_person_data(data)
 
     if error:
@@ -232,29 +235,54 @@ def update_address(personal_id):
     if not person.address:
         return jsonify({"409": "Person does not have an address yet"}), 409
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
-    if not data:
+    if data is None:
         return jsonify({"400": "JSON data is required"}), 400
+    
+    if not isinstance(data, dict):
+        return jsonify({"400": "Request body must be a JSON object"}), 400
 
-    required_fields = [
-        "country", "town", "street",
-        "house_number", "postal_code", "municipality"
-    ]
+    field_lengths = {
+        "country": 100,
+        "town": 100,
+        "street": 150,
+        "house_number": 20,
+        "postal_code": 20,
+        "municipality": 100
+    }
 
-    for field in required_fields:
-        if not data.get(field):
+    cleaned_data = {}
+
+    for field, max_length in field_lengths.items():
+        value = data.get(field)
+
+        if value is None:
             return jsonify({"400": f"{field} is required"}), 400
 
+        if not isinstance(value, str):
+            return jsonify({"400": f"{field} must be text"}), 400
+
+        value = value.strip()
+
+        if not value:
+            return jsonify({"400": f"{field} is required"}), 400
+
+        if len(value) > max_length:
+            return jsonify({"400": f"{field} must not exceed {max_length} characters"}), 400
+
+        cleaned_data[field] = value
+
+    # Save the old address before creating the new one (change is recorded)
     old_address = person.address
 
     new_address = Address(
-        country=data["country"],
-        town=data["town"],
-        street=data["street"],
-        house_number=data["house_number"],
-        postal_code=data["postal_code"],
-        municipality=data["municipality"]
+        country=cleaned_data["country"],
+        town=cleaned_data["town"],
+        street=cleaned_data["street"],
+        house_number=cleaned_data["house_number"],
+        postal_code=cleaned_data["postal_code"],
+        municipality=cleaned_data["municipality"]
     )
 
     db.session.add(new_address)
@@ -317,3 +345,29 @@ def search_person(personal_id):
         return jsonify({"404": "Person not found"}), 404
 
     return _lookup_response(person.to_dict(), 200)
+
+def test_update_address_with_json_list(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json=[]
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "Request body must be a JSON object"
+    }

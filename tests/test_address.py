@@ -1,3 +1,6 @@
+from app.models.person import Person
+from app.database import db
+
 def test_add_address(client):
     # First create a person
     client.post("/api/persons", json={
@@ -168,3 +171,221 @@ def test_update_address_for_non_existing_person(client):
 
     assert response.status_code == 404
     assert response.json == {"404": "Person not found"}
+
+def test_update_address_empty_body(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address"
+    )
+
+    assert response.status_code == 400
+    assert response.json == {"400": "JSON data is required"}
+
+def test_update_address_with_json_list(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json=[]
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "Request body must be a JSON object"
+    }
+
+def test_update_address_missing_field(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": "Nyggjagota",
+            "house_number": "5",
+            "postal_code": "700"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "municipality is required"
+    }
+
+def test_update_address_with_empty_street(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": "   ",
+            "house_number": "5",
+            "postal_code": "700",
+            "municipality": "Klaksvik"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "street is required"
+    }
+
+def test_update_address_with_number_as_street(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": 123,
+            "house_number": "5",
+            "postal_code": "700",
+            "municipality": "Klaksvik"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "street must be text"
+    }
+
+def test_update_address_with_too_long_street(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": "A" * 151,
+            "house_number": "5",
+            "postal_code": "700",
+            "municipality": "Klaksvik"
+        }
+    )
+
+    assert response.status_code == 400
+    assert response.json == {
+        "400": "street must not exceed 150 characters"
+    }
+
+
+def test_invalid_update_does_not_change_old_address(client):
+    client.post("/api/persons", json={
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "last_name": "Test"
+    })
+
+    client.post("/api/persons/010190-002/address", json={
+        "country": "Faroe Islands",
+        "town": "Torshavn",
+        "street": "Testargota",
+        "house_number": "1",
+        "postal_code": "100",
+        "municipality": "Torshavn"
+    })
+
+    response = client.put(
+        "/api/persons/010190-002/address",
+        json={
+            "country": "Faroe Islands",
+            "town": "Klaksvik",
+            "street": "   ",
+            "house_number": "5",
+            "postal_code": "700",
+            "municipality": "Klaksvik"
+        }
+    )
+
+    assert response.status_code == 400
+
+    person = Person.query.filter_by(
+        personal_id="010190-002"
+    ).first()
+
+    assert person.address.town == "Torshavn"
+    assert person.address.street == "Testargota"

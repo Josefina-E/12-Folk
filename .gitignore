@@ -4,3 +4,12 @@ __pycache__/
 .env
 instance/*.db
 .pytest_cache/
+
+.venv/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.DS_Store
