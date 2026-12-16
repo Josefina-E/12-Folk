@@ -11,7 +11,6 @@ from app.services.person_lookup import (
 )
 from datetime import datetime
 
-
 def validate_personal_id(personal_id):
     # Check format: DDMMYY-XXX
     if not isinstance(personal_id, str):
@@ -69,10 +68,18 @@ def validate_person_data(data):
         "first_name": 100,
         "middle_name": 100,
         "last_name": 100,
-        "occupation": 100
+        "occupation": 100,
+        "gender": 50,
+        "place_of_birth": 150,
     }
 
-    required_fields = ["personal_id", "first_name", "last_name"]
+    required_fields = [
+        "personal_id", 
+        "first_name", 
+        "last_name",
+        "gender",
+        "place_of_birth"
+    ]
 
     cleaned_data = {}
 
@@ -95,17 +102,66 @@ def validate_person_data(data):
     if not validate_personal_id(cleaned_data["personal_id"]):
         return None, "personal_id must be a valid Faroese personal ID"
 
+    # Validate date of birth
+    date_value = data.get("date_of_birth")
+
+    if not isinstance(date_value, str) or not date_value.strip():
+        return None, "date_of_birth is required"
+
+    try:
+        cleaned_data["date_of_birth"] = datetime.strptime(
+            date_value.strip(), "%d-%m-%Y"
+        ).date()
+    except ValueError:
+        return None, "date_of_birth must use DD-MM-YYYY format"
+
+    # Validate address
+    address_data = data.get("address")
+
+    if not isinstance(address_data, dict):
+        return None, "address must be a JSON object"
+
+    address_lengths = {
+        "country": 100,
+        "town": 100,
+        "street": 150,
+        "house_number": 20,
+        "postal_code": 20,
+        "municipality": 100
+    }
+
+    cleaned_address = {}
+
+    for field, max_length in address_lengths.items():
+        value = address_data.get(field)
+
+        if value is None:
+            return None, f"{field} is required"
+
+        if not isinstance(value, str):
+            return None, f"{field} must be text"
+
+        value = value.strip()
+
+        if not value:
+            return None, f"{field} is required"
+
+        if len(value) > max_length:
+            return None, f"{field} must not exceed {max_length} characters"
+
+        cleaned_address[field] = value
+
+    cleaned_data["address"] = cleaned_address
+
     return cleaned_data, None
 
 # GET all persons
-
 
 @person_bp.route("/api/persons", methods=["GET"])
 def get_persons():
     persons = Person.query.all()
 
     return jsonify([person.to_dict() for person in persons]), 200
-
 
 # GET one person by personal ID
 @person_bp.route("/api/persons/<personal_id>", methods=["GET"])
@@ -147,7 +203,7 @@ def add_person():
         return jsonify({"400": "JSON data is required"}), 400
 
     if not isinstance(data, dict):
-        return jsonify({"400": "request body must be a JSON object"}), 400
+        return jsonify({"400": "Request body must be a JSON object"}), 400
 
     cleaned_data, error = validate_person_data(data)
 
@@ -161,18 +217,41 @@ def add_person():
     if existing_person:
         return jsonify({"409": "Person already exists"}), 409
 
-    person = Person(
-        personal_id=cleaned_data["personal_id"],
-        first_name=cleaned_data["first_name"],
-        middle_name=cleaned_data.get("middle_name", ""),
-        last_name=cleaned_data["last_name"],
-        occupation=cleaned_data.get("occupation", "")
-    )
+    try:
+        # Create the address
+        address = Address(
+            country=cleaned_data["address"]["country"],
+            town=cleaned_data["address"]["town"],
+            street=cleaned_data["address"]["street"],
+            house_number=cleaned_data["address"]["house_number"],
+            postal_code=cleaned_data["address"]["postal_code"],
+            municipality=cleaned_data["address"]["municipality"]
+        )
+    
+        # Create the person and connect the address
+        person = Person(
+            personal_id=cleaned_data["personal_id"],
+            first_name=cleaned_data["first_name"],
+            middle_name=cleaned_data.get("middle_name", ""),
+            last_name=cleaned_data["last_name"],
+            occupation=cleaned_data.get("occupation", ""),
+            gender=cleaned_data["gender"],
+            date_of_birth=cleaned_data["date_of_birth"],
+            place_of_birth=cleaned_data["place_of_birth"],
+            address=address
+        )
 
-    db.session.add(person)
-    db.session.commit()
+        db.session.add(person)
+        db.session.commit()
 
-    return jsonify(person.to_dict()), 201
+        return jsonify(person.to_dict()), 201
+
+    except Exception as error:
+        db.session.rollback()
+        current_app.logger.error(
+            "Person registration failed (%s)", type(error).__name__
+        )
+        return jsonify({"500": "Unable to register person"}), 500
 
 
 # POST an address for a person
@@ -345,29 +424,3 @@ def search_person(personal_id):
         return jsonify({"404": "Person not found"}), 404
 
     return _lookup_response(person.to_dict(), 200)
-
-def test_update_address_with_json_list(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
-
-    response = client.put(
-        "/api/persons/010190-002/address",
-        json=[]
-    )
-
-    assert response.status_code == 400
-    assert response.json == {
-        "400": "Request body must be a JSON object"
-    }

@@ -16,7 +16,7 @@ class Person(db.Model):
     address_id = db.Column(
         db.Integer,
         db.ForeignKey("addresses.id"),
-        nullable=True
+        nullable=False
     )
 
     address = db.relationship("Address", backref="persons")
