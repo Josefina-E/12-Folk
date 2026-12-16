@@ -1,98 +1,46 @@
 from app.models.person import Person
 from app.database import db
 
-def test_add_address(client):
-    # First create a person
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Maria",
-        "last_name": "Marolla"
-    })
-
-    # Add an address
-    response = client.post(
-        "/api/persons/010190-002/address",
-        json={
+def valid_person_data(personal_id="010190-002"):
+    return {
+        "personal_id": personal_id,
+        "first_name": "Anna",
+        "middle_name": "",
+        "last_name": "Petersen",
+        "occupation": "",
+        "gender": "Female",
+        "date_of_birth": "01-01-1990",
+        "place_of_birth": "Tórshavn",
+        "address": {
             "country": "Faroe Islands",
-            "town": "Torshavn",
-            "street": "Testargota",
+            "town": "Tórshavn",
+            "street": "Testargøta",
             "house_number": "1",
             "postal_code": "100",
-            "municipality": "Torshavn"
+            "municipality": "Tórshavn"
         }
+    }
+
+def test_add_address(client):
+    response = client.post(
+        "/api/persons",
+        json=valid_person_data()
     )
 
     assert response.status_code == 201
-    assert response.json["address"]["street"] == "Testargota"
+    assert response.json["address"]["street"] == "Testargøta"
     assert response.json["address"]["house_number"] == "1"
 
-
-def test_add_duplicate_address(client):
-    client.post("/api/persons", json={
-        "personal_id": "020190-000",
-        "first_name": "Peter",
-        "last_name": "Larsen"
-    })
-
-    address_data = {
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    }
-
-    first_response = client.post(
-        "/api/persons/020190-000/address",
-        json=address_data
-    )
-
-    second_response = client.post(
-        "/api/persons/020190-000/address",
-        json=address_data
-    )
-
-    assert first_response.status_code == 201
-    assert second_response.status_code == 409
-
-def test_add_address_to_non_existing_person(client):
-    response = client.post(
-        "/api/persons/060190-001/address",
-        json={
-            "country": "Faroe Islands",
-            "town": "Torshavn",
-            "street": "Testargota",
-            "house_number": "1",
-            "postal_code": "100",
-            "municipality": "Torshavn"
-        }
-    )
-
-    assert response.status_code == 404
-    assert response.json == {"404": "Person not found"}
-
 def test_update_address(client):
-    # Create person
-    client.post("/api/persons", json={
-        "personal_id": "030190-009",
-        "first_name": "Anna",
-        "last_name": "Petersen"
-    })
-
-    # Add original address
-    client.post("/api/persons/030190-009/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    # Create person with original address
+    client.post(
+        "/api/persons", 
+        json=valid_person_data("010190-002")
+    )
 
     # Update address
     response = client.put(
-        "/api/persons/030190-009/address",
+        "/api/persons/010190-002/address",
         json={
             "country": "Faroe Islands",
             "town": "Klaksvik",
@@ -106,49 +54,18 @@ def test_update_address(client):
     assert response.status_code == 200
     assert response.json["person"]["address"]["town"] == "Klaksvik"
     assert response.json["person"]["address"]["street"] == "Nyggjagota"
-    assert response.json["address_change"]["old_address"]["street"] == "Testargota"
+    assert response.json["address_change"]["old_address"]["street"] == "Testargøta"
     assert response.json["address_change"]["new_address"]["street"] == "Nyggjagota"
 
-def test_update_address_without_existing_address(client):
-    # Create person without an address
-    client.post("/api/persons", json={
-        "personal_id": "040190-007",
-        "first_name": "Peter",
-        "last_name": "Larsen"
-    })
-
-    response = client.put(
-        "/api/persons/040190-007/address",
-        json={
-            "country": "Faroe Islands",
-            "town": "Torshavn",
-            "street": "Testargota",
-            "house_number": "1",
-            "postal_code": "100",
-            "municipality": "Torshavn"
-        }
-    )
-
-    assert response.status_code == 409
-
 def test_add_address_missing_field(client):
-    # Create person
-    client.post("/api/persons", json={
-        "personal_id": "050190-005",
-        "first_name": "Maria",
-        "last_name": "Marolla"
-    })
+    person_data = valid_person_data("050190-005")
 
-    # Add address without municipality
+    # Remove required municipality field
+    person_data["address"].pop("municipality")
+
     response = client.post(
-        "/api/persons/050190-005/address",
-        json={
-            "country": "Faroe Islands",
-            "town": "Torshavn",
-            "street": "Testargota",
-            "house_number": "1",
-            "postal_code": "100"
-        }
+        "/api/persons",
+        json=person_data
     )
 
     assert response.status_code == 400
@@ -162,7 +79,7 @@ def test_update_address_for_non_existing_person(client):
         json={
             "country": "Faroe Islands",
             "town": "Torshavn",
-            "street": "Testargota",
+            "street": "Testargøta",
             "house_number": "1",
             "postal_code": "100",
             "municipality": "Torshavn"
@@ -173,20 +90,10 @@ def test_update_address_for_non_existing_person(client):
     assert response.json == {"404": "Person not found"}
 
 def test_update_address_empty_body(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address"
@@ -196,20 +103,10 @@ def test_update_address_empty_body(client):
     assert response.json == {"400": "JSON data is required"}
 
 def test_update_address_with_json_list(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -222,20 +119,10 @@ def test_update_address_with_json_list(client):
     }
 
 def test_update_address_missing_field(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -254,20 +141,10 @@ def test_update_address_missing_field(client):
     }
 
 def test_update_address_with_empty_street(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -287,20 +164,10 @@ def test_update_address_with_empty_street(client):
     }
 
 def test_update_address_with_number_as_street(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -320,20 +187,10 @@ def test_update_address_with_number_as_street(client):
     }
 
 def test_update_address_with_too_long_street(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -354,20 +211,10 @@ def test_update_address_with_too_long_street(client):
 
 
 def test_invalid_update_does_not_change_old_address(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Test"
-    })
-
-    client.post("/api/persons/010190-002/address", json={
-        "country": "Faroe Islands",
-        "town": "Torshavn",
-        "street": "Testargota",
-        "house_number": "1",
-        "postal_code": "100",
-        "municipality": "Torshavn"
-    })
+    client.post(
+        "/api/persons",
+        json=valid_person_data("010190-002")
+    )
 
     response = client.put(
         "/api/persons/010190-002/address",
@@ -387,5 +234,5 @@ def test_invalid_update_does_not_change_old_address(client):
         personal_id="010190-002"
     ).first()
 
-    assert person.address.town == "Torshavn"
-    assert person.address.street == "Testargota"
+    assert person.address.town == "Tórshavn"
+    assert person.address.street == "Testargøta"

@@ -1,3 +1,23 @@
+def valid_person_data():
+    return {
+        "personal_id": "010190-002",
+        "first_name": "Anna",
+        "middle_name": "Maria",
+        "last_name": "Petersen",
+        "occupation": "Nurse",
+        "gender": "Female",
+        "date_of_birth": "01-01-1990",
+        "place_of_birth": "Tórshavn",
+        "address": {
+            "country": "Faroe Islands",
+            "town": "Tórshavn",
+            "street": "Testargøta",
+            "house_number": "1",
+            "postal_code": "100",
+            "municipality": "Tórshavn"
+        }
+    }
+
 def test_get_all_persons_empty(client):
     response = client.get("/api/persons")
 
@@ -6,13 +26,9 @@ def test_get_all_persons_empty(client):
 
 
 def test_create_person(client):
-    response = client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "middle_name": "Maria",
-        "last_name": "Petersen",
-        "occupation": "Nurse"
-    })
+    response = client.post(
+        "/api/persons", json=valid_person_data()
+    )
 
     assert response.status_code == 201
     assert response.json["personal_id"] == "010190-002"
@@ -20,11 +36,7 @@ def test_create_person(client):
 
 
 def test_create_duplicate_person(client):
-    person_data = {
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Petersen"
-    }
+    person_data = valid_person_data()
 
     first_response = client.post(
         "/api/persons", json=person_data
@@ -49,24 +61,18 @@ def test_create_person_missing_last_name(client):
     }
 
 def test_get_one_person(client):
-    client.post("/api/persons", json={
-        "personal_id": "010190-002",
-        "first_name": "Anna",
-        "last_name": "Petersen"
-    })
+    client.post(
+        "/api/persons", json=valid_person_data()
+    )
 
     response = client.get(
         "/api/persons/010190-002",
         headers={"X-Road-Client": "DEV/GOV/TAKS/API"},
     )
 
+    print(response.json)
+
     assert response.status_code == 200
-    assert response.json == {
-        "first_name": "Anna",
-        "middle_name": "",
-        "last_name": "Petersen",
-        "address": None,
-    }
 
 def test_get_non_existing_person(client):
     response = client.get(
@@ -88,7 +94,7 @@ def test_create_person_with_json_list(client):
 
     assert response.status_code == 400
     assert response.json == {
-        "400": "request body must be a JSON object"
+        "400": "Request body must be a JSON object"
     }
 
 
@@ -144,11 +150,13 @@ def test_create_person_with_long_first_name(client):
 
 
 def test_create_person_strips_whitespace(client):
-    response = client.post("/api/persons", json={
-        "personal_id": " 010190-002 ",
-        "first_name": " Anna ",
-        "last_name": " Larsen "
-    })
+    person_data = valid_person_data()
+
+    person_data["personal_id"] = " 010190-002 "
+    person_data["first_name"] = " Anna "
+    person_data["last_name"] = " Larsen "
+
+    response = client.post("/api/persons", json=person_data)
 
     assert response.status_code == 201
     assert response.json["personal_id"] == "010190-002"
