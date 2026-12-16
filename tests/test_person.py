@@ -88,7 +88,7 @@ def test_create_person_with_json_list(client):
 
     assert response.status_code == 400
     assert response.json == {
-        "400": "Request body must be a JSON object"
+        "400": "request body must be a JSON object"
     }
 
 
