@@ -1,4 +1,3 @@
-
 const searchForm = document.getElementById("search-form");
 const searchResult = document.getElementById("search-result");
 const searchButton = searchForm.querySelector("button[type='submit']");
@@ -83,11 +82,17 @@ function displayPerson(person) {
             person.address.town
           ].filter(Boolean).join(" ")
         : "No address registered";
+            const birthDate = person.date_of_birth
+        ? person.date_of_birth.split("-").reverse().join("/")
+        : "Not registered";
 
     const fields = [
         ["First name", person.first_name],
         ["Middle name", person.middle_name],
         ["Last name", person.last_name],
+        ["Gender", person.gender],
+        ["Date of birth", birthDate],
+        ["Place of birth", person.place_of_birth],
         ["Occupation", person.occupation],
         ["Address", address]
     ];

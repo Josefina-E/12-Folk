@@ -13,12 +13,27 @@
 <body>
 
     <header class="header">
-        <div class="container">
-            <a href="/" class="logo">
+        <div class="header-container">
+
+            <a href="/" class="logo"
+               style="display: flex; align-items: center; gap: 10px;">
+
                 <img src="{{ url_for('static', filename='images/logo.svg') }}"
-                     alt="Logo" width="32">
-                Fólkayvirlitið
+                     alt=""
+                     style="width: 32px; height: 32px; flex-shrink: 0;">
+
+                <span>Fólkayvirlitið</span>
             </a>
+
+            <nav class="navigation">
+                <a href="/">Home</a>
+                <a href="/#person-search">Persons</a>
+                <a href="/#registry-services" class="active">Addresses</a>
+                <a href="/#statistics">Statistics</a>
+            </nav>
+
+            <button class="api-link" disabled>API docs</button>
+
         </div>
     </header>
 
@@ -28,132 +43,177 @@
             ← Back to home
         </a>
 
-        <section class="form-card">
+        <section class="form-card registration-card manage-address-card">
 
-            <h1 class="form-heading">Manage addresses</h1>
+            <div class="form-heading">
+
+                <div class="card-icon">
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 10l9-7 9 7"/>
+                        <path d="M5 9v12h14V9"/>
+                        <path d="M9 21v-8h6v8"/>
+                    </svg>
+                </div>
+
+                <h1>Manage addresses</h1>
+            </div>
 
             <p class="form-description">
-                Register and update a person's address.
+                Update a person's address and view address history.
             </p>
-
-            <!-- Search for a person -->
 
             <form id="address-search-form">
 
                 <div class="form-group">
                     <label for="personal_id">Personal ID</label>
 
-                    <input type="text"
-                           id="personal_id"
-                           name="personal_id"
-                           placeholder="DDMMYY-XXX"
-                           pattern="[0-9]{6}-[0-9]{3}"
-                           maxlength="10"
-                           required>
-                </div>
+                    <div class="address-search-row">
+                        <input type="text" id="personal_id"
+                               name="personal_id"
+                               placeholder="DDMMYY-XXX"
+                               pattern="[0-9]{6}-[0-9]{3}"
+                               maxlength="10" required>
 
-                <button type="submit"
-                        class="primary-button"
-                        disabled>
-                    Search
-                </button>
+                        <button type="submit"
+                                class="primary-button" disabled>
+                            Search
+                        </button>
+                    </div>
+                </div>
 
             </form>
 
             <div id="search-result"></div>
+                        <div id="address-section" hidden>
 
-            <!-- Address information -->
+                <div class="address-person-summary">
 
-            <div id="address-section" hidden>
+                    <h2 id="person-name"></h2>
 
-                <hr>
+                    <p id="current-address"></p>
 
-                <h2 id="person-name"></h2>
+                </div>
 
-                <p id="current-address"></p>
+                <div class="registration-section">
 
-                <h2>Address information</h2>
+                    <div class="section-heading">
 
-                <form id="address-form">
+                        <svg width="22" height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M3 10l9-7 9 7"/>
+                            <path d="M5 9v12h14V9"/>
+                            <path d="M9 21v-8h6v8"/>
+                        </svg>
 
-                    <div class="form-group">
-                        <label for="country">Country *</label>
-                        <input type="text"
-                               id="country"
-                               name="country"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="municipality">Municipality *</label>
-                        <input type="text"
-                               id="municipality"
-                               name="municipality"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="town">Town *</label>
-                        <input type="text"
-                               id="town"
-                               name="town"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="postal_code">Postal code *</label>
-                        <input type="text"
-                               id="postal_code"
-                               name="postal_code"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="street">Street *</label>
-                        <input type="text"
-                               id="street"
-                               name="street"
-                               required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="house_number">House number *</label>
-                        <input type="text"
-                               id="house_number"
-                               name="house_number"
-                               required>
-                    </div>
-
-                    <p class="required-note">
-                        * Required fields
-                    </p>
-
-                    <div id="form-message"></div>
-
-                    <div class="form-actions">
-
-                        <a href="/" class="secondary-button">
-                            Cancel
-                        </a>
-
-                        <button type="submit"
-                                id="save-address-button"
-                                class="primary-button"
-                                disabled>
-                            Save address
-                        </button>
+                        <h2>Address information</h2>
 
                     </div>
 
-                </form>
+                    <form id="address-form">
 
-                <!-- Address history -->
+                        <div class="form-grid">
 
-                <hr>
+                            <div class="form-group">
+                                <label for="country">Country *</label>
+                                <input type="text" id="country"
+                                       name="country"
+                                       maxlength="100" required>
+                            </div>
 
-                <section id="address-history-section">
+                            <div class="form-group">
+                                <label for="municipality">Municipality *</label>
+                                <input type="text" id="municipality"
+                                       name="municipality"
+                                       maxlength="100" required>
+                            </div>
 
-                    <h2>Address history</h2>
+                            <div class="form-group">
+                                <label for="town">Town / City *</label>
+                                <input type="text" id="town"
+                                       name="town"
+                                       maxlength="100" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="postal_code">Postal code *</label>
+                                <input type="text" id="postal_code"
+                                       name="postal_code"
+                                       maxlength="20" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="street">Street *</label>
+                                <input type="text" id="street"
+                                       name="street"
+                                       maxlength="150" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="house_number">House number *</label>
+                                <input type="text" id="house_number"
+                                       name="house_number"
+                                       maxlength="20" required>
+                            </div>
+
+                        </div>
+
+                        <p class="required-note">
+                            * Required fields
+                        </p>
+
+                        <div id="form-message" role="status"></div>
+
+                        <div class="form-actions">
+
+                            <a href="/" class="secondary-button">
+                                Cancel
+                            </a>
+
+                            <button type="submit" id="save-address-button"
+                                    class="primary-button" disabled>
+                                Save address
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+                                <section id="address-history-section">
+
+                    <div class="section-heading">
+
+                        <svg width="22" height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M3 12a9 9 0 1 0 9-9"/>
+                            <path d="M3 4v8h8"/>
+                            <path d="M12 7v5l3 2"/>
+
+                        </svg>
+
+                        <h2>Address history</h2>
+
+                    </div>
 
                     <div id="address-history"></div>
 
@@ -166,9 +226,12 @@
     </main>
 
     <footer class="footer">
-        <div class="container">
-            Fólkayvirlitið
+
+        <div class="footer-container">
+            <h3>Fólkayvirlitið</h3>
+            <p>Population Registry · 12-Folk</p>
         </div>
+
     </footer>
 
     <script src="{{ url_for('static', filename='js/manage_address.js') }}"

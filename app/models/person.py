@@ -1,5 +1,6 @@
 from app.database import db
 
+
 class Person(db.Model):
     __tablename__ = "persons"
 
@@ -28,5 +29,11 @@ class Person(db.Model):
             "middle_name": self.middle_name,
             "last_name": self.last_name,
             "occupation": self.occupation,
+            "gender": self.gender,
+            "date_of_birth": (
+                self.date_of_birth.isoformat()
+                if self.date_of_birth else None
+            ),
+            "place_of_birth": self.place_of_birth,
             "address": self.address.to_dict() if self.address else None
         }

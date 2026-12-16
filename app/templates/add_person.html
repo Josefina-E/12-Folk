@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +24,6 @@
                      style="width: 32px; height: 32px; flex-shrink: 0;">
 
                 <span>Fólkayvirlitið</span>
-
             </a>
 
             <nav class="navigation">
@@ -46,8 +44,7 @@
             ← Back to home
         </a>
 
-        <!-- Registration form -->
-        <section class="form-card">
+        <section class="form-card registration-card">
 
             <div class="form-heading">
 
@@ -73,92 +70,175 @@
             </div>
 
             <p class="form-description">
-                Enter the personal information below
-                to register a new person.
+                Add a new person to the population register.
+                All new persons must have a registered address.
             </p>
 
             <form id="add-person-form">
+                                <!-- Personal information -->
+                <div class="registration-section">
 
-                <!-- Personal ID -->
-                <div class="form-group">
+                    <div class="section-heading">
+                        <svg width="22" height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+                            <circle cx="12" cy="7" r="4"/>
+                            <path d="M4 21v-3a8 8 0 0 1 16 0v3"/>
+                        </svg>
+                        <h2>Personal information</h2>
+                    </div>
 
-                    <label for="personal_id">
-                        Personal ID *
-                    </label>
+                    <div class="form-grid">
 
-                    <input type="text"
-                           id="personal_id"
-                           name="personal_id"
-                           placeholder="DDMMYY-XXX"
-                           maxlength="10"
-                           pattern="[0-9]{6}-[0-9]{3}"
-                           required>
+                        <div class="form-group">
+                            <label for="personal_id">Personal ID *</label>
+                            <input type="text" id="personal_id"
+                                   name="personal_id"
+                                   placeholder="DDMMYY-XXX"
+                                   maxlength="10"
+                                   pattern="[0-9]{6}-[0-9]{3}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="first_name">First name *</label>
+                            <input type="text" id="first_name"
+                                   name="first_name"
+                                   placeholder="Enter first name"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="middle_name">Middle name</label>
+                            <input type="text" id="middle_name"
+                                   name="middle_name"
+                                   placeholder="Enter middle name"
+                                   maxlength="100">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="last_name">Last name *</label>
+                            <input type="text" id="last_name"
+                                   name="last_name"
+                                   placeholder="Enter last name"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">Gender *</label>
+                            <select id="gender" name="gender" required>
+                                <option value="" disabled selected>Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date_of_birth">Date of birth *</label>
+                            <input type="date" id="date_of_birth"
+                                   name="date_of_birth" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="place_of_birth">Place of birth *</label>
+                            <input type="text" id="place_of_birth"
+                                   name="place_of_birth"
+                                   placeholder="Enter place of birth"
+                                   maxlength="150" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="occupation">Occupation</label>
+                            <input type="text" id="occupation"
+                                   name="occupation"
+                                   placeholder="Enter occupation"
+                                   maxlength="100">
+                        </div>
+
+                    </div>
+                </div>
+                                <!-- Address information -->
+                <div class="registration-section">
+
+                    <div class="section-heading">
+                        <svg width="22" height="22"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             aria-hidden="true">
+
+                            <path d="M3 10l9-7 9 7"/>
+                            <path d="M5 9v12h14V9"/>
+                            <path d="M9 21v-8h6v8"/>
+
+                        </svg>
+
+                        <h2>Address information</h2>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="country">Country *</label>
+                            <input type="text" id="country"
+                                   name="country"
+                                   value="Faroe Islands"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="municipality">Municipality *</label>
+                            <input type="text" id="municipality"
+                                   name="municipality"
+                                   placeholder="Enter municipality"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="town">Town / City *</label>
+                            <input type="text" id="town"
+                                   name="town"
+                                   placeholder="Enter town or city"
+                                   maxlength="100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="postal_code">Postal code *</label>
+                            <input type="text" id="postal_code"
+                                   name="postal_code"
+                                   placeholder="Enter postal code"
+                                   maxlength="20" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="street">Street *</label>
+                            <input type="text" id="street"
+                                   name="street"
+                                   placeholder="Enter street"
+                                   maxlength="150" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="house_number">House number *</label>
+                            <input type="text" id="house_number"
+                                   name="house_number"
+                                   placeholder="Enter house number"
+                                   maxlength="20" required>
+                        </div>
+
+                    </div>
 
                 </div>
-
-                <!-- First name -->
-                <div class="form-group">
-
-                    <label for="first_name">
-                        First name *
-                    </label>
-
-                    <input type="text"
-                           id="first_name"
-                           name="first_name"
-                           placeholder="Enter first name"
-                           maxlength="100"
-                           required>
-
-                </div>
-
-                <!-- Middle name -->
-                <div class="form-group">
-
-                    <label for="middle_name">
-                        Middle name
-                    </label>
-
-                    <input type="text"
-                           id="middle_name"
-                           name="middle_name"
-                           placeholder="Enter middle name"
-                           maxlength="100">
-
-                </div>
-
-                <!-- Last name -->
-                <div class="form-group">
-
-                    <label for="last_name">
-                        Last name *
-                    </label>
-
-                    <input type="text"
-                           id="last_name"
-                           name="last_name"
-                           placeholder="Enter last name"
-                           maxlength="100"
-                           required>
-
-                </div>
-
-                <!-- Occupation -->
-                <div class="form-group">
-
-                    <label for="occupation">
-                        Occupation
-                    </label>
-
-                    <input type="text"
-                           id="occupation"
-                           name="occupation"
-                           placeholder="Enter occupation"
-                           maxlength="100">
-
-                </div>
-
-                <p class="required-note">
+                                <p class="required-note">
                     * Required fields
                 </p>
 

@@ -67,6 +67,12 @@ function displayPerson(person) {
         "house_number"
     ];
 
+    const saveButton = document.getElementById("save-address-button");
+    const message = document.getElementById("form-message");
+
+    message.textContent = "";
+    message.className = "";
+
     if (person.address) {
 
         const address = person.address;
@@ -85,18 +91,23 @@ function displayPerson(person) {
                 address[field] || "";
         });
 
-    } else {
+        saveButton.disabled = false;
+            } else {
 
         document.getElementById("current-address").textContent =
             "No address registered";
 
         addressForm.reset();
+
+        saveButton.disabled = true;
+
+        message.textContent =
+            "This person has no registered address to update.";
+
+        message.className = "error";
     }
 
-    document.getElementById("form-message").textContent = "";
-
     addressSection.hidden = false;
-    document.getElementById("save-address-button").disabled = false;
     loadAddressHistory(person.personal_id);
 }
 
@@ -111,10 +122,11 @@ function displayError(message) {
     searchResult.replaceChildren(errorBox);
 }
 
+
 addressForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    if (!selectedPerson) {
+    if (!selectedPerson || !selectedPerson.address) {
         return;
     }
 
@@ -130,8 +142,6 @@ addressForm.addEventListener("submit", async function (event) {
         house_number: document.getElementById("house_number").value.trim()
     };
 
-    const method = selectedPerson.address ? "PUT" : "POST";
-
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
 
@@ -144,7 +154,7 @@ addressForm.addEventListener("submit", async function (event) {
         const response = await fetch(
             `/api/persons/${encodeURIComponent(selectedPerson.personal_id)}/address`,
             {
-                method: method,
+                method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -156,13 +166,10 @@ addressForm.addEventListener("submit", async function (event) {
 
         if (response.ok) {
 
-            selectedPerson.address = addressData;
+            selectedPerson = result.person;
             displayPerson(selectedPerson);
 
-            message.textContent = method === "POST"
-                ? "Address successfully registered."
-                : "Address successfully updated.";
-
+            message.textContent = "Address successfully updated.";
             message.className = "success";
 
         } else {
@@ -182,12 +189,11 @@ addressForm.addEventListener("submit", async function (event) {
 
     } finally {
 
-        saveButton.disabled = false;
+        saveButton.disabled = !selectedPerson?.address;
         saveButton.textContent = "Save address";
         searchButton.disabled = false;
     }
 });
-
 async function loadAddressHistory(personalId) {
 
     const historyContainer = document.getElementById("address-history");
@@ -205,6 +211,10 @@ async function loadAddressHistory(personalId) {
         }
 
         const history = await response.json();
+
+        if (selectedPerson?.personal_id !== personalId) {
+            return;
+        }
 
         historyContainer.textContent = "";
 
@@ -256,12 +266,12 @@ async function loadAddressHistory(personalId) {
 
     } catch (error) {
 
-        historyContainer.textContent =
-            "Unable to load address history.";
+        if (selectedPerson?.personal_id === personalId) {
+            historyContainer.textContent =
+                "Unable to load address history.";
+        }
     }
 }
-
-
 function createAddressBox(title, address, className) {
 
     const box = document.createElement("div");
