@@ -16,7 +16,8 @@ form.addEventListener("submit", async function (event) {
         middle_name: document.getElementById("middle_name").value.trim(),
         last_name: document.getElementById("last_name").value.trim(),
         gender: document.getElementById("gender").value,
-        date_of_birth: document.getElementById("date_of_birth").value,
+        date_of_birth: document.getElementById("date_of_birth").value
+            .split("-").reverse().join("-"),
         place_of_birth: document.getElementById("place_of_birth").value.trim(),
         occupation: document.getElementById("occupation").value.trim(),
 

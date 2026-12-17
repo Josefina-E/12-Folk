@@ -107,20 +107,24 @@ def make_app(_lookup_environment):
                         middle_name="Maria",
                         last_name="Example",
                         occupation="Fictional confidential occupation",
+                        gender="Female",
                         date_of_birth=date(2000, 1, 1),
                         place_of_birth="Tórshavn",
                         address=address,
                     )
+
                     incomplete_person = Person(
                         id=948,
                         personal_id="020200-003",
                         first_name="Fictional",
                         last_name="MissingFields",
                         occupation="Another confidential occupation",
-                        date_of_birth=None,
-                        place_of_birth=None,
-                        address=None,
+                        gender="Male",
+                        date_of_birth=date(2000, 2, 2),
+                        place_of_birth="Tórshavn",
+                        address=address,
                     )
+
                     db.session.add_all(
                         [address, complete_person, incomplete_person]
                     )

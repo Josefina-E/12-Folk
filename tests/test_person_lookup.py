@@ -116,19 +116,37 @@ def test_query_parameters_cannot_expand_or_switch_taks_schema(lookup_client):
 
 
 @pytest.mark.parametrize("identity", [AKSTOVAN, TAKS])
-def test_missing_optional_data_is_not_an_error(lookup_client, identity):
-    response = _get(lookup_client, MISSING_FIELDS_ID, identity=identity)
+def test_missing_optional_data_is_not_an_error(
+    lookup_client, identity, lookup_mode
+):
+    response = _get(
+        lookup_client, MISSING_FIELDS_ID, identity=identity
+    )
+
     assert response.status_code == 200
     assert response.is_json
+
     payload = response.get_json()
+
     assert payload["middle_name"] == ""
+
     if identity == AKSTOVAN:
         assert set(payload) == AKSTOVAN_KEYS
-        assert payload["date_of_birth"] is None
-        assert payload["place_of_birth"] is None
+
+        if lookup_mode == "database":
+            assert payload["date_of_birth"] == "02.02.2000"
+            assert payload["place_of_birth"] == "Tórshavn"
+        else:
+            assert payload["date_of_birth"] is None
+            assert payload["place_of_birth"] is None
+
     else:
         assert set(payload) == TAKS_KEYS
-        assert payload["address"] is None
+
+        if lookup_mode == "database":
+            assert payload["address"] == ADDRESS
+        else:
+            assert payload["address"] is None
 
 
 @pytest.mark.parametrize("identity", [AKSTOVAN, TAKS])
