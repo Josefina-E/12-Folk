@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 
 import pytest
+from flask import session
+from flask_wtf.csrf import generate_csrf
 
 # The project is an application directory rather than an installed package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -30,6 +32,9 @@ def _lookup_environment(monkeypatch):
         "XROAD_AKSTOVAN_CLIENT",
         "XROAD_TAKS_CLIENT",
         "XROAD_TRUSTED_PROXIES",
+        "SECRET_KEY",
+        "STAFF_USERNAME",
+        "STAFF_PASSWORD_HASH",
     ):
         monkeypatch.delenv(variable, raising=False)
 
@@ -38,17 +43,35 @@ def _lookup_environment(monkeypatch):
 def client(_lookup_environment):
     app = create_app({
         "TESTING": True,
+        "SECRET_KEY": "test-only-secret-key",
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "PERSON_LOOKUP_MODE": "database",
         "XROAD_CLIENT_AGENCIES": dict(CLIENT_AGENCIES),
         "XROAD_TRUSTED_PROXIES": ["127.0.0.1"],
+        "WTF_CSRF_ENABLED": True,
     })
 
     with app.app_context():
         db.create_all()
 
-        yield app.test_client()
+        test_client = app.test_client()
+
+        # Generate a valid CSRF token for the test session.
+        with app.test_request_context():
+            csrf_token = generate_csrf()
+            raw_csrf_token = session["csrf_token"]
+
+        # Simulate an authenticated staff session.
+        with test_client.session_transaction() as test_session:
+            test_session["logged_in"] = True
+            test_session["username"] = "staff"
+            test_session["csrf_token"] = raw_csrf_token
+
+        # Include the CSRF token in test requests.
+        test_client.environ_base["HTTP_X_CSRFTOKEN"] = csrf_token
+
+        yield test_client
 
         db.session.remove()
         db.drop_all()
@@ -70,16 +93,20 @@ def make_app(_lookup_environment):
     ):
         config = {
             "TESTING": True,
+            "SECRET_KEY": "test-only-secret-key",
             "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
             "SQLALCHEMY_TRACK_MODIFICATIONS": False,
             "PERSON_LOOKUP_MODE": mode,
             "XROAD_CLIENT_AGENCIES": dict(CLIENT_AGENCIES),
             "XROAD_TRUSTED_PROXIES": ["127.0.0.1"],
         }
+
         if overrides:
             config.update(overrides)
+
         if initialize_database is None:
             initialize_database = config["PERSON_LOOKUP_MODE"] == "database"
+
         if initialize_database:
             assert config["SQLALCHEMY_DATABASE_URI"] == "sqlite:///:memory:", (
                 "Test fixtures may initialize only an in-memory database"
@@ -87,9 +114,11 @@ def make_app(_lookup_environment):
 
         application = create_app(config)
         applications.append((application, initialize_database))
+
         if initialize_database:
             with application.app_context():
                 db.create_all()
+
                 if seed:
                     address = Address(
                         id=731,
@@ -100,6 +129,7 @@ def make_app(_lookup_environment):
                         postal_code="010",
                         municipality="Tórshavn",
                     )
+
                     complete_person = Person(
                         id=947,
                         personal_id="010100-002",
@@ -128,14 +158,18 @@ def make_app(_lookup_environment):
                     db.session.add_all(
                         [address, complete_person, incomplete_person]
                     )
+
                     db.session.commit()
+
                     # Assign after insertion so a column default cannot replace NULL.
                     incomplete_person.middle_name = None
                     db.session.commit()
+
         return application
 
     try:
         yield factory
+
     finally:
         for application, initialized in reversed(applications):
             if initialized:
@@ -143,6 +177,7 @@ def make_app(_lookup_environment):
                     try:
                         db.session.remove()
                         db.drop_all()
+
                     finally:
                         db.session.remove()
                         db.engine.dispose()

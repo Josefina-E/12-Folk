@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{{ agency }} | Fólkayvirlitið</title>
 
     <link rel="stylesheet"
@@ -13,13 +14,57 @@
 
     <header class="header">
         <div class="header-container">
-            <a href="/" class="logo">Fólkayvirlitið</a>
+
+            <a href="/" class="logo"
+               style="display: flex; align-items: center; gap: 10px;">
+
+                <img src="{{ url_for('static', filename='images/logo.svg') }}"
+                     alt=""
+                     style="width: 32px; height: 32px; flex-shrink: 0;">
+
+                <span>Fólkayvirlitið</span>
+
+            </a>
 
             <nav class="navigation">
+
                 <a href="/">Home</a>
-                <a href="/add-person">Register person</a>
-                <a href="/manage-address">Manage addresses</a>
+
+                {% if session.get("logged_in") %}
+
+                    <a href="/add-person">Persons</a>
+                    <a href="/manage-address">Addresses</a>
+
+                {% endif %}
+
+                <a href="/#statistics" class="active">Statistics</a>
+
             </nav>
+
+            {% if session.get("logged_in") %}
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="api-link">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="api-link">
+                    Staff login
+                </a>
+
+            {% endif %}
+
         </div>
     </header>
 
@@ -32,25 +77,35 @@
         <section class="form-card registration-card">
 
             <div class="form-heading">
+
                 <div class="card-icon">
+
                     <svg width="24" height="24"
                          viewBox="0 0 24 24"
                          fill="none"
                          stroke="currentColor"
                          stroke-width="1.8">
+
                         {% if kind == "vehicles" %}
-                        <path d="M5 11l2-6h10l2 6"/>
-                        <rect x="3" y="11" width="18"
-                              height="7" rx="2"/>
-                        <path d="M5 18v3M19 18v3"/>
+
+                            <path d="M5 11l2-6h10l2 6"/>
+                            <rect x="3" y="11" width="18"
+                                  height="7" rx="2"/>
+                            <path d="M5 18v3M19 18v3"/>
+
                         {% else %}
-                        <path d="M3 3v18h18"/>
-                        <path d="M7 17v-5M12 17V7M17 17V4"/>
+
+                            <path d="M3 3v18h18"/>
+                            <path d="M7 17v-5M12 17V7M17 17V4"/>
+
                         {% endif %}
+
                     </svg>
+
                 </div>
 
                 <h1>{{ agency }}</h1>
+
             </div>
 
             <p class="form-description">
@@ -66,24 +121,33 @@
                 <div class="form-grid">
 
                     <div class="form-group">
+
                         <label for="statistics-type">
                             Statistics type
                         </label>
 
                         <select id="statistics-type">
+
                             {% if kind == "vehicles" %}
-                            <option value="fuel">
-                                Vehicles by fuel type
-                            </option>
+
+                                <option value="fuel">
+                                    Vehicles by fuel type
+                                </option>
+
                             {% else %}
-                            <option value="overview">
-                                Tax and income overview
-                            </option>
+
+                                <option value="overview">
+                                    Tax and income overview
+                                </option>
+
                             {% endif %}
+
                         </select>
+
                     </div>
 
                     <div class="form-group">
+
                         <label for="year">Year</label>
 
                         <select id="year">
@@ -91,15 +155,18 @@
                             <option value="2025">2025</option>
                             <option value="2024">2024</option>
                         </select>
+
                     </div>
 
                 </div>
 
                 <div class="form-actions">
+
                     <button type="submit"
                             class="primary-button">
                         Show statistics
                     </button>
+
                 </div>
 
             </form>
@@ -114,10 +181,12 @@
     </main>
 
     <footer class="footer">
+
         <div class="footer-container">
             <h3>Fólkayvirlitið</h3>
             <p>Population Registry · 12-Folk</p>
         </div>
+
     </footer>
 
     <script src="{{ url_for('static',

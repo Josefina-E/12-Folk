@@ -5,6 +5,10 @@ const addressForm = document.getElementById("address-form");
 
 const searchButton = searchForm.querySelector("button[type='submit']");
 
+const csrfToken = document.querySelector(
+    'meta[name="csrf-token"]'
+).content;
+
 searchButton.disabled = false;
 
 let selectedPerson = null;
@@ -26,6 +30,11 @@ searchForm.addEventListener("submit", async function (event) {
         const response = await fetch(
             `/api/internal/persons/${encodeURIComponent(personalId)}`
         );
+
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
 
         const person = await response.json();
 
@@ -92,7 +101,8 @@ function displayPerson(person) {
         });
 
         saveButton.disabled = false;
-            } else {
+
+    } else {
 
         document.getElementById("current-address").textContent =
             "No address registered";
@@ -156,15 +166,21 @@ addressForm.addEventListener("submit", async function (event) {
             {
                 method: "PUT",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
                 },
                 body: JSON.stringify(addressData)
             }
         );
 
-        const result = await response.json();
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
 
-        if (response.ok) {
+        const result = await response.json().catch(() => null);
+
+        if (response.ok && result?.person) {
 
             selectedPerson = result.person;
             displayPerson(selectedPerson);
@@ -175,9 +191,9 @@ addressForm.addEventListener("submit", async function (event) {
         } else {
 
             message.textContent =
-                result[String(response.status)] ||
-                result.error ||
-                "Unable to save address.";
+                result?.[String(response.status)] ||
+                result?.error ||
+                `Unable to save address (HTTP ${response.status}).`;
 
             message.className = "error";
         }
@@ -194,6 +210,8 @@ addressForm.addEventListener("submit", async function (event) {
         searchButton.disabled = false;
     }
 });
+
+
 async function loadAddressHistory(personalId) {
 
     const historyContainer = document.getElementById("address-history");
@@ -205,6 +223,11 @@ async function loadAddressHistory(personalId) {
         const response = await fetch(
             `/api/persons/${encodeURIComponent(personalId)}/address-history`
         );
+
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
 
         if (!response.ok) {
             throw new Error("Unable to load address history");
@@ -272,6 +295,8 @@ async function loadAddressHistory(personalId) {
         }
     }
 }
+
+
 function createAddressBox(title, address, className) {
 
     const box = document.createElement("div");

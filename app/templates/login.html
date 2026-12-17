@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Staff login | Fólkayvirlitið</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-container">
+
+            <a href="/" class="logo"
+               style="display: flex; align-items: center; gap: 10px;">
+
+                <img src="{{ url_for('static', filename='images/logo.svg') }}"
+                     alt=""
+                     style="width: 32px; height: 32px;">
+
+                <span>Fólkayvirlitið</span>
+            </a>
+
+            <nav class="navigation">
+                <a href="/">Home</a>
+                <a href="/#statistics">Statistics</a>
+                <a href="/login" class="active">Staff login</a>
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="container">
+
+        <a href="/" class="back-link">
+            ← Back to home
+        </a>
+
+        <section class="form-card login-card">
+
+            <div class="form-heading">
+
+                <div class="card-icon">
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="4" y="11" width="16"
+                              height="10" rx="2"/>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                        <path d="M12 15v2"/>
+
+                    </svg>
+                </div>
+
+                <h1>Staff login</h1>
+
+            </div>
+
+            <p class="form-description">
+                Sign in to manage the population registry.
+            </p>
+
+            {% if error %}
+                <div class="search-error" role="alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('auth.login') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+
+                    <label for="username">Username</label>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           placeholder="Enter username"
+                           autocomplete="username"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Enter password"
+                           autocomplete="current-password"
+                           required>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="primary-button">
+                        Sign in
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p class="required-note">
+                Authorized personnel only.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <h3>Fólkayvirlitið</h3>
+        </div>
+    </footer>
+
+</body>
+</html>
