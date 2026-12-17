@@ -1,305 +1,322 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Register person | Fólkayvirlitið</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
 
-<body>
-
+  <body>
     <!-- Header -->
     <header class="header">
-        <div class="header-container">
+      <div class="header-container">
+        <a
+          href="/"
+          class="logo"
+          style="display: flex; align-items: center; gap: 10px"
+        >
+          <img
+            src="{{ url_for('static', filename='images/logo.svg') }}"
+            alt=""
+            style="width: 32px; height: 32px; flex-shrink: 0"
+          />
 
-            <a href="/" class="logo"
-               style="display: flex; align-items: center; gap: 10px;">
+          <span>Fólkayvirlitið</span>
+        </a>
 
-                <img src="{{ url_for('static', filename='images/logo.svg') }}"
-                     alt=""
-                     style="width: 32px; height: 32px; flex-shrink: 0;">
+        <nav class="navigation">
+          <a href="/">Home</a>
+          <a href="/add-person" class="active">Persons</a>
+          <a href="/manage-address">Addresses</a>
+          <a href="/#statistics">Statistics</a>
+        </nav>
 
-                <span>Fólkayvirlitið</span>
-            </a>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
 
-            <nav class="navigation">
-                <a href="/">Home</a>
-                <a href="/add-person" class="active">Persons</a>
-                <a href="/manage-address">Addresses</a>
-                <a href="/#statistics">Statistics</a>
-            </nav>
-
-            <form method="POST"
-                  action="{{ url_for('auth.logout') }}">
-
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token() }}">
-
-                <button type="submit" class="api-link">
-                    Logout
-                </button>
-
-            </form>
-
-        </div>
+          <button type="submit" class="api-link">Logout</button>
+        </form>
+      </div>
     </header>
 
     <main class="container">
+      <a href="/" class="back-link"> ← Back to home </a>
 
-        <a href="/" class="back-link">
-            ← Back to home
-        </a>
+      <section class="form-card registration-card">
+        <div class="form-heading">
+          <div class="card-icon">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="7" r="4" />
+              <path d="M2 21v-3a7 7 0 0 1 14 0v3" />
+              <path d="M19 8v6M16 11h6" />
+            </svg>
+          </div>
 
-        <section class="form-card registration-card">
+          <h1>Register person</h1>
+        </div>
 
-            <div class="form-heading">
+        <p class="form-description">
+          Add a new person to the population register. All new persons must have
+          a registered address.
+        </p>
 
-                <div class="card-icon">
-                    <svg width="24" height="24"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
+        <form id="add-person-form">
+          <!-- Personal information -->
+          <div class="registration-section">
+            <div class="section-heading">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="7" r="4" />
+                <path d="M4 21v-3a8 8 0 0 1 16 0v3" />
+              </svg>
 
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M2 21v-3a7 7 0 0 1 14 0v3"/>
-                        <path d="M19 8v6M16 11h6"/>
-
-                    </svg>
-                </div>
-
-                <h1>Register person</h1>
-
+              <h2>Personal information</h2>
             </div>
 
-            <p class="form-description">
-                Add a new person to the population register.
-                All new persons must have a registered address.
-            </p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="personal_id">Personal ID *</label>
+                <input
+                  type="text"
+                  id="personal_id"
+                  name="personal_id"
+                  placeholder="DDMMYY-XXX"
+                  maxlength="10"
+                  pattern="[0-9]{6}-[0-9]{3}"
+                  required
+                />
+              </div>
 
-            <form id="add-person-form">
+              <div class="form-group">
+                <label for="first_name">First name *</label>
+                <input
+                  type="text"
+                  id="first_name"
+                  name="first_name"
+                  placeholder="Enter first name"
+                  maxlength="100"
+                  required
+                />
+              </div>
 
-                <!-- Personal information -->
-                <div class="registration-section">
+              <div class="form-group">
+                <label for="middle_name">Middle name</label>
+                <input
+                  type="text"
+                  id="middle_name"
+                  name="middle_name"
+                  placeholder="Enter middle name"
+                  maxlength="100"
+                />
+              </div>
 
-                    <div class="section-heading">
-                        <svg width="22" height="22"
-                             viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
+              <div class="form-group">
+                <label for="last_name">Last name *</label>
+                <input
+                  type="text"
+                  id="last_name"
+                  name="last_name"
+                  placeholder="Enter last name"
+                  maxlength="100"
+                  required
+                />
+              </div>
 
-                            <circle cx="12" cy="7" r="4"/>
-                            <path d="M4 21v-3a8 8 0 0 1 16 0v3"/>
+              <div class="form-group">
+                <label for="gender">Gender *</label>
+                <select id="gender" name="gender" required>
+                  <option value="" disabled selected>Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
 
-                        </svg>
+              <div class="form-group">
+                <label for="date_of_birth">Date of birth *</label>
+                <input
+                  type="date"
+                  id="date_of_birth"
+                  name="date_of_birth"
+                  required
+                />
+              </div>
 
-                        <h2>Personal information</h2>
-                    </div>
+              <div class="form-group">
+                <label for="place_of_birth">Country of origin *</label>
+                <input
+                  type="text"
+                  id="place_of_birth"
+                  name="place_of_birth"
+                  placeholder="Enter country of origin"
+                  maxlength="150"
+                  required
+                />
+              </div>
 
-                    <div class="form-grid">
+              <div class="form-group">
+                <label for="occupation">Occupation</label>
+                <input
+                  type="text"
+                  id="occupation"
+                  name="occupation"
+                  placeholder="Enter occupation"
+                  maxlength="100"
+                />
+              </div>
+            </div>
+          </div>
 
-                        <div class="form-group">
-                            <label for="personal_id">Personal ID *</label>
-                            <input type="text" id="personal_id"
-                                   name="personal_id"
-                                   placeholder="DDMMYY-XXX"
-                                   maxlength="10"
-                                   pattern="[0-9]{6}-[0-9]{3}"
-                                   required>
-                        </div>
+          <!-- Address information -->
+          <div class="registration-section">
+            <div class="section-heading">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 10l9-7 9 7" />
+                <path d="M5 9v12h14V9" />
+                <path d="M9 21v-8h6v8" />
+              </svg>
 
-                        <div class="form-group">
-                            <label for="first_name">First name *</label>
-                            <input type="text" id="first_name"
-                                   name="first_name"
-                                   placeholder="Enter first name"
-                                   maxlength="100" required>
-                        </div>
+              <h2>Address information</h2>
+            </div>
 
-                        <div class="form-group">
-                            <label for="middle_name">Middle name</label>
-                            <input type="text" id="middle_name"
-                                   name="middle_name"
-                                   placeholder="Enter middle name"
-                                   maxlength="100">
-                        </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="country">Country *</label>
+                <input
+                  type="text"
+                  id="country"
+                  name="country"
+                  value="Faroe Islands"
+                  maxlength="100"
+                  required
+                />
+              </div>
 
-                        <div class="form-group">
-                            <label for="last_name">Last name *</label>
-                            <input type="text" id="last_name"
-                                   name="last_name"
-                                   placeholder="Enter last name"
-                                   maxlength="100" required>
-                        </div>
+              <div class="form-group">
+                <label for="municipality">Municipality *</label>
+                <input
+                  type="text"
+                  id="municipality"
+                  name="municipality"
+                  placeholder="Enter municipality"
+                  maxlength="100"
+                  required
+                />
+              </div>
 
-                        <div class="form-group">
-                            <label for="gender">Gender *</label>
-                            <select id="gender" name="gender" required>
-                                <option value="" disabled selected>
-                                    Select gender
-                                </option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                            </select>
-                        </div>
+              <div class="form-group">
+                <label for="town">Town / City *</label>
+                <input
+                  type="text"
+                  id="town"
+                  name="town"
+                  placeholder="Enter town or city"
+                  maxlength="100"
+                  required
+                />
+              </div>
 
-                        <div class="form-group">
-                            <label for="date_of_birth">Date of birth *</label>
-                            <input type="date" id="date_of_birth"
-                                   name="date_of_birth" required>
-                        </div>
+              <div class="form-group">
+                <label for="postal_code">Postal code *</label>
+                <input
+                  type="text"
+                  id="postal_code"
+                  name="postal_code"
+                  placeholder="Enter postal code"
+                  maxlength="20"
+                  required
+                />
+              </div>
 
-                        <div class="form-group">
-                            <label for="place_of_birth">Place of birth *</label>
-                            <input type="text" id="place_of_birth"
-                                   name="place_of_birth"
-                                   placeholder="Enter place of birth"
-                                   maxlength="150" required>
-                        </div>
+              <div class="form-group">
+                <label for="street">Street *</label>
+                <input
+                  type="text"
+                  id="street"
+                  name="street"
+                  placeholder="Enter street"
+                  maxlength="150"
+                  required
+                />
+              </div>
 
-                        <div class="form-group">
-                            <label for="occupation">Occupation</label>
-                            <input type="text" id="occupation"
-                                   name="occupation"
-                                   placeholder="Enter occupation"
-                                   maxlength="100">
-                        </div>
+              <div class="form-group">
+                <label for="house_number">House number *</label>
+                <input
+                  type="text"
+                  id="house_number"
+                  name="house_number"
+                  placeholder="Enter house number"
+                  maxlength="20"
+                  required
+                />
+              </div>
+            </div>
+          </div>
 
-                    </div>
+          <p class="required-note">* Required fields</p>
 
-                </div>
+          <!-- Success and error messages -->
+          <div id="form-message" role="status"></div>
 
-                <!-- Address information -->
-                <div class="registration-section">
+          <!-- Form buttons -->
+          <div class="form-actions">
+            <a href="/" class="secondary-button"> Cancel </a>
 
-                    <div class="section-heading">
-
-                        <svg width="22" height="22"
-                             viewBox="0 0 24 24"
-                             fill="none"
-                             stroke="currentColor"
-                             stroke-width="1.8"
-                             stroke-linecap="round"
-                             stroke-linejoin="round"
-                             aria-hidden="true">
-
-                            <path d="M3 10l9-7 9 7"/>
-                            <path d="M5 9v12h14V9"/>
-                            <path d="M9 21v-8h6v8"/>
-
-                        </svg>
-
-                        <h2>Address information</h2>
-
-                    </div>
-
-                    <div class="form-grid">
-
-                        <div class="form-group">
-                            <label for="country">Country *</label>
-                            <input type="text" id="country"
-                                   name="country"
-                                   value="Faroe Islands"
-                                   maxlength="100" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="place_of_birth">Country of origin *</label>
-                            <input type="text" id="place_of_birth"
-                                    name="place_of_birth"
-                                    placeholder="For example: Føroyar"
-                                    maxlength="150" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="town">Town / City *</label>
-                            <input type="text" id="town"
-                                   name="town"
-                                   placeholder="Enter town or city"
-                                   maxlength="100" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="postal_code">Postal code *</label>
-                            <input type="text" id="postal_code"
-                                   name="postal_code"
-                                   placeholder="Enter postal code"
-                                   maxlength="20" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="street">Street *</label>
-                            <input type="text" id="street"
-                                   name="street"
-                                   placeholder="Enter street"
-                                   maxlength="150" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="house_number">House number *</label>
-                            <input type="text" id="house_number"
-                                   name="house_number"
-                                   placeholder="Enter house number"
-                                   maxlength="20" required>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <p class="required-note">
-                    * Required fields
-                </p>
-
-                <!-- Success and error messages -->
-                <div id="form-message" role="status"></div>
-
-                <!-- Form buttons -->
-                <div class="form-actions">
-
-                    <a href="/" class="secondary-button">
-                        Cancel
-                    </a>
-
-                    <button type="submit"
-                            class="primary-button"
-                            disabled>
-                        Register person
-                    </button>
-
-                </div>
-
-            </form>
-
-        </section>
-
+            <button type="submit" class="primary-button" disabled>
+              Register person
+            </button>
+          </div>
+        </form>
+      </section>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
-
-        <div class="footer-container">
-            <h3>Fólkayvirlitið</h3>
-            <p>Population Registry · 12-Folk</p>
-        </div>
-
+      <div class="footer-container">
+        <h3>Fólkayvirlitið</h3>
+        <p>Population Registry · 12-Folk</p>
+      </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/add_person.js') }}"
-            defer></script>
-
-</body>
+    <script
+      src="{{ url_for('static', filename='js/add_person.js') }}"
+      defer
+    ></script>
+  </body>
 </html>
