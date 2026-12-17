@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ agency }} | Fólkayvirlitið</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">Fólkayvirlitið</a>
+
+            <nav class="navigation">
+                <a href="/">Home</a>
+                <a href="/add-person">Register person</a>
+                <a href="/manage-address">Manage addresses</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <a href="/" class="back-link">
+            &larr; Back to home
+        </a>
+
+        <section class="form-card registration-card">
+
+            <div class="form-heading">
+                <div class="card-icon">
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8">
+                        {% if kind == "vehicles" %}
+                        <path d="M5 11l2-6h10l2 6"/>
+                        <rect x="3" y="11" width="18"
+                              height="7" rx="2"/>
+                        <path d="M5 18v3M19 18v3"/>
+                        {% else %}
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 17v-5M12 17V7M17 17V4"/>
+                        {% endif %}
+                    </svg>
+                </div>
+
+                <h1>{{ agency }}</h1>
+            </div>
+
+            <p class="form-description">
+                {{ description }}
+            </p>
+
+            <form id="statistics-form" data-kind="{{ kind }}">
+
+                <div class="section-heading">
+                    <h2>Select statistics</h2>
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="statistics-type">
+                            Statistics type
+                        </label>
+
+                        <select id="statistics-type">
+                            {% if kind == "vehicles" %}
+                            <option value="fuel">
+                                Vehicles by fuel type
+                            </option>
+                            {% else %}
+                            <option value="overview">
+                                Tax and income overview
+                            </option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">Year</label>
+
+                        <select id="year">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit"
+                            class="primary-button">
+                        Show statistics
+                    </button>
+                </div>
+
+            </form>
+
+            <div id="statistics-message"
+                 role="status"></div>
+
+            <div id="statistics-result"></div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <h3>Fólkayvirlitið</h3>
+            <p>Population Registry · 12-Folk</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static',
+                  filename='js/statistics.js') }}"
+            defer></script>
+
+</body>
+</html>

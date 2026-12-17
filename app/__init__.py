@@ -11,6 +11,7 @@ from app.routes.person_routes import person_bp
 from app.models.person import Person
 from app.models.address import Address
 from app.models.address_change import AddressChange
+from app.routes.statistics_routes import statistics_bp
 
 migrate = Migrate()
 
@@ -35,6 +36,15 @@ def create_app(test_config=None):
             clients[client_id] = agency
 
     app.config.from_mapping(
+        XROAD_FOLK_CLIENT=os.environ.get(
+            "XROAD_FOLK_CLIENT", ""
+        ),
+        XROAD_TAKS_URL=os.environ.get(
+            "XROAD_TAKS_URL", ""
+        ),
+        XROAD_AKSTOVAN_URL=os.environ.get(
+            "XROAD_AKSTOVAN_URL", ""
+        ),
         SQLALCHEMY_DATABASE_URI=os.environ.get(
             "DATABASE_URL", "sqlite:///persons.db"
         ),
@@ -66,6 +76,7 @@ def create_app(test_config=None):
     db.init_app(app)
     migrate.init_app(app, db)
     app.register_blueprint(person_bp)
+    app.register_blueprint(statistics_bp)
     register_commands(app)
 
     @app.route("/")
@@ -79,5 +90,23 @@ def create_app(test_config=None):
     @app.route("/manage-address")
     def manage_address():
         return render_template("manage_address.html")
+
+    @app.route("/statistics/akstovan")
+    def akstovan_statistics_page():
+        return render_template(
+            "statistics.html",
+            agency="Akstovan",
+            kind="vehicles",
+            description="View statistics about registered vehicles."
+        )
+
+    @app.route("/statistics/taks")
+    def taks_statistics_page():
+        return render_template(
+            "statistics.html",
+            agency="TAKS",
+            kind="tax",
+            description="View tax and income statistics."
+        )
 
     return app
