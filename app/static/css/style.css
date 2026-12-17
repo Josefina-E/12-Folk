@@ -929,24 +929,46 @@ section {
    Statistics
 ============================== */
 
-#statistics-message {
-    color: var(--muted);
-    font-size: 14px;
-    margin-top: 20px;
+.statistics-card {
+    background: #ffffff;
+    border: 1px solid #dce5dd;
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-#statistics-result:not(:empty) {
-    background-color: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 25px;
-    margin-top: 25px;
+.statistics-card h3 {
+    color: #36594f;
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 1.4rem;
 }
 
-#statistics-result h2 {
-    color: var(--primary-dark);
-    font-size: 21px;
-    margin-bottom: 15px;
+.statistics-card canvas {
+    height: 350px !important;
+}
+
+.statistics-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.statistics-table th,
+.statistics-table td {
+    padding: 14px 20px;
+    text-align: left;
+    border-bottom: 1px solid #e1e8e2;
+}
+
+.statistics-table th:first-child,
+.statistics-table td:first-child {
+    width: 60%;
+}
+
+.statistics-table th:last-child,
+.statistics-table td:last-child {
+    width: 40%;
 }
 
 /* Manage addresses - search field */
