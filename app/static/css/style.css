@@ -948,3 +948,24 @@ section {
     font-size: 21px;
     margin-bottom: 15px;
 }
+
+/* Manage addresses - search field */
+
+.address-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.address-search-row input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+}
+
+.address-search-row .primary-button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 100px;
+    padding: 12px 24px;
+}
