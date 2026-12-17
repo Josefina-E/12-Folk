@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,13 +28,43 @@
             </a>
 
             <nav class="navigation">
+
                 <a href="/" class="active">Home</a>
-                <a href="#person-search">Persons</a>
-                <a href="#registry-services">Addresses</a>
+
+                {% if session.get("logged_in") %}
+
+                    <a href="/add-person">Persons</a>
+                    <a href="/manage-address">Addresses</a>
+
+                {% endif %}
+
                 <a href="#statistics">Statistics</a>
+
             </nav>
 
-            <button class="api-link" disabled>API docs</button>
+            {% if session.get("logged_in") %}
+
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="api-link">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('auth.login') }}"
+                   class="api-link">
+                    Staff login
+                </a>
+
+            {% endif %}
 
         </div>
     </header>
@@ -63,34 +92,7 @@
 
         </section>
 
-        <!-- Person search -->
-        <section class="search-section" id="person-search">
-
-            <h2>Find a person</h2>
-
-            <p>Enter a personal ID to search the registry.</p>
-
-            <form id="search-form" class="search-form">
-
-                <input
-                    type="text"
-                    id="personal-id"
-                    name="personal_id"
-                    aria-label="Personal ID"
-                    placeholder="DDMMYY-XXX"
-                    maxlength="10"
-                    required
-                >
-
-                <button type="submit" disabled>
-                    Search
-                </button>
-
-            </form>
-
-            <div id="search-result"></div>
-
-        </section>
+        {% if session.get("logged_in") %}
 
         <!-- Registry services -->
         <section id="registry-services">
@@ -100,7 +102,7 @@
             <div class="card-grid">
 
                 <!-- Register person -->
-                <button class="service-card" 
+                <button class="service-card"
                         onclick="window.location.href='/add-person'">
 
                     <div class="card-icon">
@@ -129,7 +131,7 @@
                 </button>
 
                 <!-- Manage addresses -->
-                <button class="service-card" 
+                <button class="service-card"
                         onclick="window.location.href='/manage-address'">
 
                     <div class="card-icon">
@@ -160,6 +162,8 @@
             </div>
 
         </section>
+
+        {% endif %}
 
         <!-- Statistics -->
         <section id="statistics">
@@ -239,9 +243,6 @@
         </div>
 
     </footer>
-
-<script src="{{ url_for('static', filename='js/search_person.js') }}"
-        defer></script>
 
 </body>
 </html>

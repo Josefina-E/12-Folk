@@ -6,10 +6,12 @@ from app.models.address import Address
 from app.models.address_change import AddressChange
 from app.database import db
 from app.security.xroad import get_requesting_agency
+from app.security.auth import api_login_required
 from app.services.person_lookup import (
     build_person_response, get_person_data, is_valid_personal_id,
 )
 from datetime import datetime
+
 
 def validate_personal_id(personal_id):
     # Check format: DDMMYY-XXX
@@ -21,7 +23,7 @@ def validate_personal_id(personal_id):
 
     digits = personal_id.replace("-", "")
 
-    # Check whether the birth date is vaild
+    # Check whether the birth date is valid
     day = int(digits[0:2])
     month = int(digits[2:4])
     year = int(digits[4:6])
@@ -74,8 +76,8 @@ def validate_person_data(data):
     }
 
     required_fields = [
-        "personal_id", 
-        "first_name", 
+        "personal_id",
+        "first_name",
         "last_name",
         "gender",
         "place_of_birth"
@@ -155,19 +157,23 @@ def validate_person_data(data):
 
     return cleaned_data, None
 
-# GET all persons
 
+# GET all persons
 @person_bp.route("/api/persons", methods=["GET"])
+@api_login_required
 def get_persons():
     persons = Person.query.all()
 
     return jsonify([person.to_dict() for person in persons]), 200
 
+
 # GET one person by personal ID
+# X-Road access for Akstovan and TAKS
 @person_bp.route("/api/persons/<personal_id>", methods=["GET"])
 def get_person(personal_id):
     # Check the caller first: do not reveal whether a person exists to strangers.
     agency = get_requesting_agency()
+
     if agency is None:
         return _lookup_response({"403": "Access denied"}, 403)
 
@@ -176,26 +182,36 @@ def get_person(personal_id):
 
     try:
         person = get_person_data(personal_id)
+
         if person is None:
             return _lookup_response({"404": "Person not found"}, 404)
+
         return _lookup_response(build_person_response(person, agency), 200)
+
     except Exception as error:
         db.session.rollback()
+
         # Log only the error type, not private person data or exception text.
         current_app.logger.error(
             "Person lookup failed (%s)", type(error).__name__)
-        return _lookup_response({"500": "Unable to retrieve person information"}, 500)
+
+        return _lookup_response(
+            {"500": "Unable to retrieve person information"}, 500
+        )
 
 
 def _lookup_response(payload, status):
     response = jsonify(payload)
+
     # Prevent an intermediary from reusing one agency's private response.
     response.headers["Cache-Control"] = "no-store"
+
     return response, status
 
 
 # POST a new person
 @person_bp.route("/api/persons", methods=["POST"])
+@api_login_required
 def add_person():
     data = request.get_json(silent=True)
 
@@ -227,7 +243,7 @@ def add_person():
             postal_code=cleaned_data["address"]["postal_code"],
             municipality=cleaned_data["address"]["municipality"]
         )
-    
+
         # Create the person and connect the address
         person = Person(
             personal_id=cleaned_data["personal_id"],
@@ -248,14 +264,17 @@ def add_person():
 
     except Exception as error:
         db.session.rollback()
+
         current_app.logger.error(
             "Person registration failed (%s)", type(error).__name__
         )
+
         return jsonify({"500": "Unable to register person"}), 500
 
 
 # POST an address for a person
 @person_bp.route("/api/persons/<personal_id>/address", methods=["POST"])
+@api_login_required
 def add_address(personal_id):
     person = Person.query.filter_by(
         personal_id=personal_id
@@ -303,6 +322,7 @@ def add_address(personal_id):
 
 # PUT to update a person's address
 @person_bp.route("/api/persons/<personal_id>/address", methods=["PUT"])
+@api_login_required
 def update_address(personal_id):
     person = Person.query.filter_by(
         personal_id=personal_id
@@ -318,7 +338,7 @@ def update_address(personal_id):
 
     if data is None:
         return jsonify({"400": "JSON data is required"}), 400
-    
+
     if not isinstance(data, dict):
         return jsonify({"400": "Request body must be a JSON object"}), 400
 
@@ -348,11 +368,13 @@ def update_address(personal_id):
             return jsonify({"400": f"{field} is required"}), 400
 
         if len(value) > max_length:
-            return jsonify({"400": f"{field} must not exceed {max_length} characters"}), 400
+            return jsonify({
+                "400": f"{field} must not exceed {max_length} characters"
+            }), 400
 
         cleaned_data[field] = value
 
-    # Save the old address before creating the new one (change is recorded)
+    # Save the old address before creating the new one
     old_address = person.address
 
     new_address = Address(
@@ -384,10 +406,10 @@ def update_address(personal_id):
         "address_change": address_change.to_dict()
     }), 200
 
+
 # GET address history for a person
-
-
 @person_bp.route("/api/persons/<personal_id>/address-history", methods=["GET"])
+@api_login_required
 def get_address_history(personal_id):
     person = Person.query.filter_by(
         personal_id=personal_id
@@ -405,13 +427,10 @@ def get_address_history(personal_id):
     ]), 200
 
 
-# Internal person search for the local prototype
+# Internal person search for authenticated staff
 @person_bp.route("/api/internal/persons/<personal_id>", methods=["GET"])
+@api_login_required
 def search_person(personal_id):
-
-    # Disabled unless explicitly enabled for local testing
-    if not current_app.config.get("LOCAL_GUI_TESTING", False):
-        return jsonify({"403": "Access denied"}), 403
 
     if not validate_personal_id(personal_id):
         return jsonify({"400": "Invalid personal ID"}), 400

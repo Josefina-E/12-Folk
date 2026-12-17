@@ -969,3 +969,41 @@ section {
     min-width: 100px;
     padding: 12px 24px;
 }
+
+/* Staff login */
+
+.login-card {
+    max-width: 480px;
+    margin: 40px auto;
+}
+
+.login-card .form-group {
+    margin-bottom: 20px;
+}
+
+.login-card .primary-button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.login-card .form-description {
+    margin-bottom: 25px;
+}
+
+.login-error {
+    background-color: #fce8e8;
+    color: #a12626;
+    border: 1px solid #e8b4b4;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.api-link {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.header-container form {
+    margin: 0;
+}
