@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -28,12 +29,23 @@
 
             <nav class="navigation">
                 <a href="/">Home</a>
-                <a href="/#person-search" class="active">Persons</a>
-                <a href="/#registry-services">Addresses</a>
+                <a href="/add-person" class="active">Persons</a>
+                <a href="/manage-address">Addresses</a>
                 <a href="/#statistics">Statistics</a>
             </nav>
 
-            <button class="api-link" disabled>API docs</button>
+            <form method="POST"
+                  action="{{ url_for('auth.logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="api-link">
+                    Logout
+                </button>
+
+            </form>
 
         </div>
     </header>
@@ -75,7 +87,8 @@
             </p>
 
             <form id="add-person-form">
-                                <!-- Personal information -->
+
+                <!-- Personal information -->
                 <div class="registration-section">
 
                     <div class="section-heading">
@@ -87,9 +100,12 @@
                              stroke-linecap="round"
                              stroke-linejoin="round"
                              aria-hidden="true">
+
                             <circle cx="12" cy="7" r="4"/>
                             <path d="M4 21v-3a8 8 0 0 1 16 0v3"/>
+
                         </svg>
+
                         <h2>Personal information</h2>
                     </div>
 
@@ -132,7 +148,9 @@
                         <div class="form-group">
                             <label for="gender">Gender *</label>
                             <select id="gender" name="gender" required>
-                                <option value="" disabled selected>Select gender</option>
+                                <option value="" disabled selected>
+                                    Select gender
+                                </option>
                                 <option value="Male">Male</option>
                                 <option value="Female">Female</option>
                             </select>
@@ -161,11 +179,14 @@
                         </div>
 
                     </div>
+
                 </div>
-                                <!-- Address information -->
+
+                <!-- Address information -->
                 <div class="registration-section">
 
                     <div class="section-heading">
+
                         <svg width="22" height="22"
                              viewBox="0 0 24 24"
                              fill="none"
@@ -238,7 +259,8 @@
                     </div>
 
                 </div>
-                                <p class="required-note">
+
+                <p class="required-note">
                     * Required fields
                 </p>
 

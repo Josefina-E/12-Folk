@@ -2,6 +2,10 @@ const form = document.getElementById("add-person-form");
 const message = document.getElementById("form-message");
 const submitButton = form.querySelector("button[type='submit']");
 
+const csrfToken = document.querySelector(
+    'meta[name="csrf-token"]'
+).content;
+
 submitButton.disabled = false;
 
 form.addEventListener("submit", async function (event) {
@@ -38,7 +42,8 @@ form.addEventListener("submit", async function (event) {
         const response = await fetch("/api/persons", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
             },
             body: JSON.stringify(person)
         });
@@ -51,6 +56,9 @@ form.addEventListener("submit", async function (event) {
 
             message.className = "success";
             form.reset();
+
+        } else if (response.status === 401) {
+            window.location.href = "/login";
 
         } else {
             message.textContent =

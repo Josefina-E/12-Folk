@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -27,12 +28,23 @@
 
             <nav class="navigation">
                 <a href="/">Home</a>
-                <a href="/#person-search">Persons</a>
-                <a href="/#registry-services" class="active">Addresses</a>
+                <a href="/add-person">Persons</a>
+                <a href="/manage-address" class="active">Addresses</a>
                 <a href="/#statistics">Statistics</a>
             </nav>
 
-            <button class="api-link" disabled>API docs</button>
+            <form method="POST"
+                  action="{{ url_for('auth.logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="api-link">
+                    Logout
+                </button>
+
+            </form>
 
         </div>
     </header>
@@ -56,9 +68,11 @@
                          stroke-linecap="round"
                          stroke-linejoin="round"
                          aria-hidden="true">
+
                         <path d="M3 10l9-7 9 7"/>
                         <path d="M5 9v12h14V9"/>
                         <path d="M9 21v-8h6v8"/>
+
                     </svg>
                 </div>
 
@@ -75,6 +89,7 @@
                     <label for="personal_id">Personal ID</label>
 
                     <div class="address-search-row">
+
                         <input type="text" id="personal_id"
                                name="personal_id"
                                placeholder="DDMMYY-XXX"
@@ -85,13 +100,15 @@
                                 class="primary-button" disabled>
                             Search
                         </button>
+
                     </div>
                 </div>
 
             </form>
 
             <div id="search-result"></div>
-                        <div id="address-section" hidden>
+
+            <div id="address-section" hidden>
 
                 <div class="address-person-summary">
 
@@ -113,9 +130,11 @@
                              stroke-linecap="round"
                              stroke-linejoin="round"
                              aria-hidden="true">
+
                             <path d="M3 10l9-7 9 7"/>
                             <path d="M5 9v12h14V9"/>
                             <path d="M9 21v-8h6v8"/>
+
                         </svg>
 
                         <h2>Address information</h2>
@@ -182,7 +201,8 @@
                                 Cancel
                             </a>
 
-                            <button type="submit" id="save-address-button"
+                            <button type="submit"
+                                    id="save-address-button"
                                     class="primary-button" disabled>
                                 Save address
                             </button>
@@ -192,7 +212,8 @@
                     </form>
 
                 </div>
-                                <section id="address-history-section">
+
+                <section id="address-history-section">
 
                     <div class="section-heading">
 
