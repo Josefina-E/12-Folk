@@ -135,7 +135,7 @@ def test_missing_optional_data_is_not_an_error(
 
         if lookup_mode == "database":
             assert payload["date_of_birth"] == "02.02.2000"
-            assert payload["place_of_birth"] == "Tórshavn"
+            assert payload["place_of_birth"] == "Thorshavn"
         else:
             assert payload["date_of_birth"] is None
             assert payload["place_of_birth"] is None
