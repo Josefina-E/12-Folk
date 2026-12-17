@@ -92,7 +92,7 @@ function displayPerson(person) {
         ["Last name", person.last_name],
         ["Gender", person.gender],
         ["Date of birth", birthDate],
-        ["Place of birth", person.place_of_birth],
+        ["Country of origin", person.place_of_birth],
         ["Occupation", person.occupation],
         ["Address", address]
     ];
