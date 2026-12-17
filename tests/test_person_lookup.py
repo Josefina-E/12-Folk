@@ -22,23 +22,23 @@ AKSTOVAN_KEYS = {
 TAKS_KEYS = {"first_name", "middle_name", "last_name", "address"}
 ADDRESS = {
     "country": "Faroe Islands",
-    "town": "Tórshavn",
+    "town": "Thorshavn",
     "street": "Example Street",
     "house_number": "12A",
     "postal_code": "010",
-    "municipality": "Tórshavn",
+    "municipality": "Thorshavn",
 }
 EXPECTED_AKSTOVAN = {
     "first_name": "Anna",
     "middle_name": "Maria",
-    "last_name": "Example",
+    "last_name": "Olsen",
     "date_of_birth": "01.01.2000",
-    "place_of_birth": "Tórshavn",
+    "place_of_birth": "Thorshavn",
 }
 EXPECTED_TAKS = {
     "first_name": "Anna",
     "middle_name": "Maria",
-    "last_name": "Example",
+    "last_name": "Olsen",
     "address": ADDRESS,
 }
 
@@ -297,7 +297,8 @@ def test_forwarded_headers_cannot_make_an_untrusted_peer_authorized(
 def test_unexpected_lookup_failure_returns_generic_500(
     lookup_client, monkeypatch, identity
 ):
-    lookup = Mock(side_effect=RuntimeError("private database credential details"))
+    lookup = Mock(side_effect=RuntimeError(
+        "private database credential details"))
     monkeypatch.setattr("app.routes.person_routes.get_person_data", lookup)
     _assert_json(
         _get(lookup_client, identity=identity),
@@ -378,7 +379,8 @@ def test_get_requests_do_not_change_record_counts_or_attributes(
             200,
             EXPECTED_AKSTOVAN if identity == AKSTOVAN else EXPECTED_TAKS,
         )
-        assert _get(lookup_client, MISSING_FIELDS_ID, identity=identity).status_code == 200
+        assert _get(lookup_client, MISSING_FIELDS_ID,
+                    identity=identity).status_code == 200
         _assert_json(
             _get(lookup_client, UNKNOWN_ID, identity=identity),
             404,
@@ -401,7 +403,8 @@ def test_get_requests_do_not_change_record_counts_or_attributes(
         {"403": "Access denied"},
     )
     _assert_json(
-        _get(lookup_client, query_string={"agency": "taks", "fields": "address"}),
+        _get(lookup_client, query_string={
+             "agency": "taks", "fields": "address"}),
         200,
         EXPECTED_AKSTOVAN,
     )
