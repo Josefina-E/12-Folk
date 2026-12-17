@@ -75,6 +75,20 @@ Always back up the database before running migrations.
 
 
 RUNNING THE API AND OPENING THE WEBSITE
+USING THE SYSTEMD SERVICE
+
+The API runs independently through folk-api.service. It does not need an
+open SSH terminal. The API VM and X-Road VM must remain running for
+agencies to send requests.
+
+This guide assumes that folk-api.service has already been configured and
+enabled, and the old folk.service has been stopped and disabled.
+
+If you only want to use the website and the service is already running,
+go directly to step 10. Steps 1-9 are for deploying updates and checking
+the API. Deploying updates briefly interrupts access, so coordinate with
+teammates and agencies first.
+
 
 1. Connect to the dev_Fólk12 VM through SSH
 
@@ -90,88 +104,138 @@ Password: folk12
 cd /home/folk12/12-Folk
 
 
-3. Download the latest committed changes
+3. Stop the API before updating the application
 
+sudo systemctl stop folk-api.service
+
+Do not kill the process using port 5000. Use the service commands to
+manage the API.
+
+
+4. Download the latest committed changes
+
+git status
 git pull --ff-only
 
-If Git reports an error, resolve it before continuing.
+If Git reports an error, resolve it before continuing. Do not discard
+local changes made by teammates.
 
 
-4. Activate the virtual environment
+5. Activate the virtual environment
 
 source venv/bin/activate
 
 
-5. Install dependencies
+6. Install dependencies
 
 python -m pip install -r requirements.txt
 
+Gunicorn must also remain installed in this virtual environment. It was
+installed when folk-api.service was configured.
 
-6. Apply database migrations
+
+7. Apply database migrations
+
+Back up the existing SQLite database before applying migrations.
 
 flask --app run.py db upgrade
 
-
-7. Check whether port 5000 is already in use
-
-ss -ltnp 'sport = :5000'
-
-If your previous Python API is still running, stop it with Ctrl+C in its
-terminal. Alternatively, after confirming that the process using port 5000
-is your API, run:
-
-sudo fuser -k -TERM 5000/tcp
-
-If the API is managed by the systemd service, stop that service instead:
-
-sudo systemctl stop folk-api.service
-
-Check again:
-
-ss -ltnp 'sport = :5000'
-
-Only the column headings should remain when the port is free.
+If a dependency installation or migration fails, resolve the error before
+continuing.
 
 
-8. Start the application with network access enabled
+8. Start the API service
 
-export API_HOST='0.0.0.0'
-export API_PORT='5000'
-python run.py
+sudo systemctl start folk-api.service
 
-Flask should report that it is running on all addresses, including:
+Wait five seconds, then check:
 
-http://192.168.9.113:5000
+sudo systemctl status folk-api.service --no-pager
 
-Keep this terminal open and leave the application running. Do not enter
-further shell commands in this terminal.
+Expected service state:
 
+Active: active (running)
 
-9. Open a second terminal and connect to the same VM
-
-ssh folk12@192.168.9.113
-
-Password: folk12
+The service loads the application's configuration from .env and runs
+Gunicorn on port 5000. Do not also start python run.py.
 
 
-10. Check that the website responds on the VM's network address
-
-In the second SSH terminal, run:
+9. Check that the website responds on the VM's network address
 
 curl -I --connect-timeout 5 http://192.168.9.113:5000
 
-Expected status:
+Expected response headers include:
 
 HTTP/1.1 200 OK
+Server: gunicorn
 
-This displays the response headers without the HTML body.
+This displays the response headers without the HTML body. It checks the
+website, not the complete X-Road person-lookup flow.
+
+You can confirm that startup at boot is enabled with:
+
+sudo systemctl is-enabled folk-api.service
+
+Expected result:
+
+enabled
 
 
-11. Open the website in your computer's browser
+10. Open the website in your computer's browser
 
 Enter this in the browser's address bar:
 
 http://192.168.9.113:5000
 
-Use http://, not https://. Keep the first terminal running and stay
-connected to the course network/VPN.
+Use http://, not https://. Stay connected to the course network/VPN.
+
+
+11. Log in as staff
+
+Select Staff login on the website, or open:
+
+http://192.168.9.113:5000/login
+
+Username: staff
+Password: password
+
+These are the prototype's configured test credentials. If they have been
+changed on the VM, use the updated credentials.
+
+
+12. Disconnect from SSH when finished
+
+In the SSH terminal, run:
+
+exit
+
+The API continues running after you disconnect. A second SSH terminal is
+not required. You can close your own computer without stopping the API,
+provided the VMs and their network connections remain available.
+
+
+SERVICE MANAGEMENT COMMANDS
+
+Check the API:
+
+sudo systemctl status folk-api.service --no-pager
+
+Restart after a code or .env update:
+
+sudo systemctl restart folk-api.service
+
+Stop deliberately:
+
+sudo systemctl stop folk-api.service
+
+Start again:
+
+sudo systemctl start folk-api.service
+
+View recent errors:
+
+sudo journalctl -u folk-api.service -n 60 --no-pager
+
+Use folk-api.service only. Do not re-enable the old folk.service or run
+python run.py alongside Gunicorn, because both would compete for port
+5000.
