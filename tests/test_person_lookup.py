@@ -22,23 +22,23 @@ AKSTOVAN_KEYS = {
 TAKS_KEYS = {"first_name", "middle_name", "last_name", "address"}
 ADDRESS = {
     "country": "Faroe Islands",
-    "town": "Thorshavn",
+    "town": "Tórshavn",
     "street": "Example Street",
     "house_number": "12A",
     "postal_code": "010",
-    "municipality": "Thorshavn",
+    "municipality": "Tórshavn",
 }
 EXPECTED_AKSTOVAN = {
     "first_name": "Anna",
     "middle_name": "Maria",
-    "last_name": "Olsen",
+    "last_name": "Example",
     "date_of_birth": "01.01.2000",
-    "place_of_birth": "Thorshavn",
+    "place_of_birth": "Tórshavn",
 }
 EXPECTED_TAKS = {
     "first_name": "Anna",
     "middle_name": "Maria",
-    "last_name": "Olsen",
+    "last_name": "Example",
     "address": ADDRESS,
 }
 
@@ -135,7 +135,7 @@ def test_missing_optional_data_is_not_an_error(
 
         if lookup_mode == "database":
             assert payload["date_of_birth"] == "02.02.2000"
-            assert payload["place_of_birth"] == "Thorshavn"
+            assert payload["place_of_birth"] == "Tórshavn"
         else:
             assert payload["date_of_birth"] is None
             assert payload["place_of_birth"] is None
