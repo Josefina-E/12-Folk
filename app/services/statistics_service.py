@@ -68,44 +68,64 @@ def build_tax_statistics(tax_records, selected_year):
 
 
 def build_vehicle_statistics(vehicles):
-    """
-    Aggregate vehicle data from Akstovan.
-    """
+    """Count distinct registered vehicles and preserve existing categories."""
+    if not isinstance(vehicles, list):
+        raise ValueError("Vehicle data must be a list")
 
+    models = {}
     fuel_types = {}
     brands = {}
     colors = {}
     manufacture_years = {}
+    seen_plates = set()
+
+    categories = {
+        "model": models,
+        "Fuel": fuel_types,
+        "make": brands,
+        "color": colors,
+    }
 
     for vehicle in vehicles:
-        # Count fuel types
-        fuel = vehicle.get("Fuel", "Unknown")
-        fuel_types[fuel] = fuel_types.get(fuel, 0) + 1
+        if not isinstance(vehicle, dict):
+            raise ValueError("Each vehicle must be a JSON object")
 
-        # Count brands
-        brand = vehicle.get("make", "Unknown")
-        brands[brand] = brands.get(brand, 0) + 1
+        plate = vehicle.get("plate")
+        status = vehicle.get("status")
 
-        # Count colors
-        color = vehicle.get("color", "Unknown")
-        colors[color] = colors.get(color, 0) + 1
+        if not isinstance(plate, str) or not plate.strip():
+            raise ValueError("Vehicle plate is missing or invalid")
+        if not isinstance(status, str):
+            raise ValueError("Vehicle status is missing or invalid")
 
-        # Extract manufacture year from the date
-        vehicle_date = vehicle.get("year", "")
+        if status != "REGISTERED":
+            continue
 
-        if vehicle_date:
-            manufacture_year = vehicle_date.split("-")[-1]
+        plate = plate.strip().upper()
+        if plate in seen_plates:
+            continue
+        seen_plates.add(plate)
+
+        for field, counts in categories.items():
+            value = vehicle.get(field)
+            label = value.strip() if isinstance(value, str) else "Unknown"
+            label = label or "Unknown"
+            counts[label] = counts.get(label, 0) + 1
+
+        vehicle_date = vehicle.get("year")
+        if isinstance(vehicle_date, str) and vehicle_date.strip():
+            manufacture_year = vehicle_date.strip().split("-")[-1]
         else:
             manufacture_year = "Unknown"
-
         manufacture_years[manufacture_year] = (
             manufacture_years.get(manufacture_year, 0) + 1
         )
 
     return {
-        "total": len(vehicles),
+        "total": len(seen_plates),
+        "models": models,
         "fuel_types": fuel_types,
         "brands": brands,
         "colors": colors,
-        "manufacture_years": manufacture_years
+        "manufacture_years": manufacture_years,
     }
