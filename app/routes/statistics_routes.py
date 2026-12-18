@@ -1,5 +1,13 @@
+import requests
+
 from flask import Blueprint, jsonify, request
-from app.services.statistics_service import build_tax_statistics
+
+from app.models.person import Person
+from app.services.akstovan_service import get_vehicles
+from app.services.statistics_service import (
+    build_tax_statistics,
+    build_vehicle_statistics
+)
 
 statistics_bp = Blueprint("statistics", __name__)
 
@@ -10,20 +18,42 @@ def statistics_status():
         "message": "Statistics API is working"
     }), 200
 
-@statistics_bp.route("/api/statistics/vehicles", methods=["GET"])
-def vehicle_statistics():
+@statistics_bp.route("/api/statistics/vehicles/test", methods=["GET"])
+def vehicle_statistics_test():
+    result = build_vehicle_statistics([])
+
     return jsonify({
-        "source": "demo",
-        "period": "2026",
-        "fuel_types": {
-            "Diesel": 120,
-            "Petrol": 150,
-            "Electric": 80,
-            "Hybrid": 45
-        },
-        "total": 395
+        "source": "Akstovan",
+        **result
     }), 200
 
+@statistics_bp.route("/api/statistics/vehicles", methods=["GET"])
+def vehicle_statistics():
+    vehicles = []
+
+    persons = Person.query.all()
+
+    try:
+        for person in persons:
+            result = get_vehicles(person.personal_id)
+
+            # Akstovan can return one vehicle or a list of vehicles
+            if isinstance(result, list):
+                vehicles.extend(result)
+            elif isinstance(result, dict):
+                vehicles.append(result)
+
+    except requests.RequestException:
+        return jsonify({
+            "error": "Could not retrieve vehicle data from Akstovan"
+        }), 502
+
+    result = build_vehicle_statistics(vehicles)
+
+    return jsonify({
+        "source": "Akstovan",
+        **result
+    }), 200
 
 @statistics_bp.route("/api/statistics/tax", methods=["GET"])
 def tax_statistics():

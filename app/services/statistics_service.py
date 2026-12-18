@@ -65,3 +65,47 @@ def build_tax_statistics(tax_records, selected_year):
         ],
         "selected_year": selected_year
     }
+
+
+def build_vehicle_statistics(vehicles):
+    """
+    Aggregate vehicle data from Akstovan.
+    """
+
+    fuel_types = {}
+    brands = {}
+    colors = {}
+    manufacture_years = {}
+
+    for vehicle in vehicles:
+        # Count fuel types
+        fuel = vehicle.get("Fuel", "Unknown")
+        fuel_types[fuel] = fuel_types.get(fuel, 0) + 1
+
+        # Count brands
+        brand = vehicle.get("make", "Unknown")
+        brands[brand] = brands.get(brand, 0) + 1
+
+        # Count colors
+        color = vehicle.get("color", "Unknown")
+        colors[color] = colors.get(color, 0) + 1
+
+        # Extract manufacture year from the date
+        vehicle_date = vehicle.get("year", "")
+
+        if vehicle_date:
+            manufacture_year = vehicle_date.split("-")[-1]
+        else:
+            manufacture_year = "Unknown"
+
+        manufacture_years[manufacture_year] = (
+            manufacture_years.get(manufacture_year, 0) + 1
+        )
+
+    return {
+        "total": len(vehicles),
+        "fuel_types": fuel_types,
+        "brands": brands,
+        "colors": colors,
+        "manufacture_years": manufacture_years
+    }

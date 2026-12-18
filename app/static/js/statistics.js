@@ -35,10 +35,8 @@ form.addEventListener("submit", async function (event) {
         message.textContent = "";
 
         if (kind === "vehicles") {
-            if (!data || String(data.period) !== year) {
-                message.textContent =
-                    "No statistics available for the selected year.";
-                return;
+            if (!data || typeof data.total !== "number") {
+                throw new Error("Invalid vehicle statistics response.");
             }
 
             showVehicleStatistics(data);
@@ -66,16 +64,40 @@ form.addEventListener("submit", async function (event) {
 
 function showVehicleStatistics(data) {
     const heading = document.createElement("h2");
-    heading.textContent = `Statistics for ${data.period}`;
+    heading.textContent = "Vehicle statistics";
     result.appendChild(heading);
 
     addRow("Total vehicles", data.total);
 
-    for (const [fuel, count] of Object.entries(data.fuel_types)) {
-        addRow(fuel, count);
-    }
+    // Vehicle by fuel type
+    addCategory("Vehicles by fuel type", data.fuel_types);
+
+    // Vehicle by brand
+    addCategory("Vehicles by brand", data.brands);
+
+    // Vehicle by color
+    addCategory("Vehicles by color", data.colors);
+
+    // Vehicle by manufacturer year
+    addCategory("Vehicles by manufacturer year", data.manufacturer_years);
 }
 
+function addCategory(title, statistics) {
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    result.appendChild(heading);
+
+    const entries = Object.entries(statistics || {});
+
+    if (entries.length === 0) {
+        addRow("No data available", 0);
+        return;
+    }
+
+    for (const [label, count] of entries) {
+        addRow(label, count);
+    }
+}
 
 function showTaxStatistics(data, year) {
     const heading = document.createElement("h2");
