@@ -8,6 +8,7 @@ from app.services.statistics_service import (
     build_tax_statistics,
     build_vehicle_statistics
 )
+from app.security.auth import api_login_required
 
 statistics_bp = Blueprint("statistics", __name__)
 
@@ -29,24 +30,52 @@ def vehicle_statistics_test():
 
 @statistics_bp.route("/api/statistics/vehicles", methods=["GET"])
 def vehicle_statistics():
+    personal_ids = (
+        Person.query.with_entities(Person.personal_id)
+        .distinct()
+        .order_by(Person.personal_id)
+        .all()
+    )
     vehicles = []
 
-    persons = Person.query.all()
+    for (personal_id,) in personal_ids:
+        try:
+            owner_vehicles = get_vehicles(personal_id)
 
-    try:
-        for person in persons:
-            result = get_vehicles(person.personal_id)
+            if not isinstance(owner_vehicles, list):
+                raise ValueError("Akstovan must return a JSON list")
 
-            # Akstovan can return one vehicle or a list of vehicles
-            if isinstance(result, list):
-                vehicles.extend(result)
-            elif isinstance(result, dict):
-                vehicles.append(result)
+            for vehicle in owner_vehicles:
+                if not isinstance(vehicle, dict):
+                    raise ValueError("Each vehicle must be a JSON object")
 
-    except requests.RequestException:
-        return jsonify({
-            "error": "Could not retrieve vehicle data from Akstovan"
-        }), 502
+                plate = vehicle.get("plate")
+                owner_id = vehicle.get("ownerId")
+                status = vehicle.get("status")
+
+                if not isinstance(plate, str) or not plate.strip():
+                    raise ValueError("Vehicle plate is missing or invalid")
+                if not isinstance(owner_id, str) or owner_id != personal_id:
+                    raise ValueError("Vehicle ownerId does not match the request")
+                if not isinstance(status, str):
+                    raise ValueError("Vehicle status is missing or invalid")
+
+            vehicles.extend(owner_vehicles)
+
+        except requests.RequestException:
+            return jsonify({
+                "error": (
+                    "Could not retrieve vehicle data from Akstovan "
+                    f"for {personal_id}"
+                )
+            }), 502
+        except ValueError:
+            return jsonify({
+                "error": (
+                    "Akstovan returned invalid vehicle data "
+                    f"for {personal_id}"
+                )
+            }), 502
 
     result = build_vehicle_statistics(vehicles)
 
@@ -54,6 +83,7 @@ def vehicle_statistics():
         "source": "Akstovan",
         **result
     }), 200
+
 
 @statistics_bp.route("/api/statistics/tax", methods=["GET"])
 def tax_statistics():

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ agency }} | Fólkayvirlitið</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -16,12 +16,10 @@
     <header class="header">
         <div class="header-container">
 
-            <a href="/" class="logo"
-               style="display: flex; align-items: center; gap: 10px;">
+            <a href="/" class="logo" style="display: flex; align-items: center; gap: 10px;">
 
-                <img src="{{ url_for('static', filename='images/logo.svg') }}"
-                     alt=""
-                     style="width: 32px; height: 32px; flex-shrink: 0;">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt=""
+                    style="width: 32px; height: 32px; flex-shrink: 0;">
 
                 <span>Fólkayvirlitið</span>
 
@@ -33,8 +31,8 @@
 
                 {% if session.get("logged_in") %}
 
-                    <a href="/add-person">Persons</a>
-                    <a href="/manage-address">Addresses</a>
+                <a href="/add-person">Persons</a>
+                <a href="/manage-address">Addresses</a>
 
                 {% endif %}
 
@@ -44,25 +42,21 @@
 
             {% if session.get("logged_in") %}
 
-                <form method="POST"
-                      action="{{ url_for('auth.logout') }}">
+            <form method="POST" action="{{ url_for('auth.logout') }}">
 
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="{{ csrf_token() }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-                    <button type="submit" class="api-link">
-                        Logout
-                    </button>
+                <button type="submit" class="api-link">
+                    Logout
+                </button>
 
-                </form>
+            </form>
 
             {% else %}
 
-                <a href="{{ url_for('auth.login') }}"
-                   class="api-link">
-                    Staff login
-                </a>
+            <a href="{{ url_for('auth.login') }}" class="api-link">
+                Staff login
+            </a>
 
             {% endif %}
 
@@ -81,23 +75,19 @@
 
                 <div class="card-icon">
 
-                    <svg width="24" height="24"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8">
 
                         {% if kind == "vehicles" %}
 
-                            <path d="M5 11l2-6h10l2 6"/>
-                            <rect x="3" y="11" width="18"
-                                  height="7" rx="2"/>
-                            <path d="M5 18v3M19 18v3"/>
+                        <path d="M5 11l2-6h10l2 6" />
+                        <rect x="3" y="11" width="18" height="7" rx="2" />
+                        <path d="M5 18v3M19 18v3" />
 
                         {% else %}
 
-                            <path d="M3 3v18h18"/>
-                            <path d="M7 17v-5M12 17V7M17 17V4"/>
+                        <path d="M3 3v18h18" />
+                        <path d="M7 17v-5M12 17V7M17 17V4" />
 
                         {% endif %}
 
@@ -124,28 +114,36 @@
                     <div class="form-group">
 
                         <label for="statistics-type">
+                            {% if kind == "vehicles" %}
+                            Sort vehicle statistics by:
+                            {% else %}
                             Statistics type
+                            {% endif %}
                         </label>
 
                         <select id="statistics-type">
 
                             {% if kind == "vehicles" %}
 
-                                <option value="fuel">
-                                    Vehicles by fuel type
-                                </option>
+                            <option value="models">Model</option>
+                            <option value="fuel_types">Fuel type</option>
+                            <option value="brands">Brand</option>
+                            <option value="colors">Color</option>
+                            <option value="manufacture_years">Manufacture year</option>
 
                             {% else %}
 
-                                <option value="overview">
-                                    Tax and income overview
-                                </option>
+                            <option value="overview">
+                                Tax and income overview
+                            </option>
 
                             {% endif %}
 
                         </select>
 
                     </div>
+
+                    {% if kind == "tax" %}
 
                     <div class="form-group">
 
@@ -159,12 +157,14 @@
 
                     </div>
 
+                    {% endif %}
+
                 </div>
+
 
                 <div class="form-actions">
 
-                    <button type="submit"
-                            class="primary-button">
+                    <button type="submit" class="primary-button">
                         Show statistics
                     </button>
 
@@ -172,8 +172,7 @@
 
             </form>
 
-            <div id="statistics-message"
-                 role="status"></div>
+            <div id="statistics-message" role="status"></div>
 
             <div id="statistics-result"></div>
 
@@ -191,8 +190,8 @@
     </footer>
 
     <script src="{{ url_for('static',
-                  filename='js/statistics.js') }}"
-            defer></script>
+                  filename='js/statistics.js') }}" defer></script>
 
 </body>
+
 </html>

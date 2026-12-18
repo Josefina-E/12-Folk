@@ -11,16 +11,27 @@ form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const kind = form.dataset.kind;
-    const year = document.getElementById("year").value;
+    const year = kind === "tax"
+        ? document.getElementById("year").value
+        : null;
+    const category = kind === "vehicles"
+        ? document.getElementById("statistics-type").value
+        : null;
+
+    if (kind === "vehicles" && showVehicleStatistics.chart) {
+        showVehicleStatistics.chart.destroy();
+        showVehicleStatistics.chart = null;
+    }
 
     result.replaceChildren();
     message.textContent = "Loading statistics...";
     button.disabled = true;
 
     try {
-        const response = await fetch(
-            `/api/statistics/${kind}?year=${year}`
-        );
+        const url = kind === "vehicles"
+            ? "/api/statistics/vehicles"
+            : `/api/statistics/${kind}?year=${year}`;
+        const response = await fetch(url);
 
         if (response.status === 401 || response.status === 403) {
             throw new Error("Access denied.");
@@ -31,7 +42,6 @@ form.addEventListener("submit", async function (event) {
         }
 
         const data = await response.json();
-
         message.textContent = "";
 
         if (kind === "vehicles") {
@@ -39,10 +49,9 @@ form.addEventListener("submit", async function (event) {
                 throw new Error("Invalid vehicle statistics response.");
             }
 
-            showVehicleStatistics(data);
+            showVehicleStatistics(data, category);
         } else {
-            if (!data || !data.tax_by_year ||
-                !data.income_distribution) {
+            if (!data || !data.tax_by_year || !data.income_distribution) {
                 throw new Error("Invalid tax statistics response.");
             }
 
@@ -50,10 +59,8 @@ form.addEventListener("submit", async function (event) {
         }
 
         if (data.source === "demo") {
-            message.textContent =
-                "Demo data – not official statistics.";
+            message.textContent = "Demo data – not official statistics.";
         }
-
     } catch (error) {
         message.textContent = error.message;
     } finally {
@@ -62,25 +69,126 @@ form.addEventListener("submit", async function (event) {
 });
 
 
-function showVehicleStatistics(data) {
+function showVehicleStatistics(data, category = "models") {
+    if (showVehicleStatistics.chart) {
+        showVehicleStatistics.chart.destroy();
+        showVehicleStatistics.chart = null;
+    }
+
+    const categories = {
+        models: { title: "Vehicles by model", axis: "Car model" },
+        fuel_types: { title: "Vehicles by fuel type", axis: "Fuel type" },
+        brands: { title: "Vehicles by brand", axis: "Brand" },
+        colors: { title: "Vehicles by color", axis: "Color" },
+        manufacture_years: {
+            title: "Vehicles by manufacture year", axis: "Manufacture year"
+        }
+    };
+    const selected = Object.prototype.hasOwnProperty.call(categories, category)
+        ? categories[category]
+        : null;
+
+    if (!selected) {
+        throw new Error("Invalid vehicle statistics category.");
+    }
+
+    const statistics = data[category];
+    if (!Number.isInteger(data.total) || data.total < 0 ||
+        !statistics || typeof statistics !== "object" ||
+        Array.isArray(statistics)) {
+        throw new Error("Invalid vehicle statistics response.");
+    }
+
+    const entries = Object.entries(statistics).sort((a, b) => {
+        if (category === "manufacture_years") {
+            return a[0].localeCompare(b[0], undefined, { numeric: true });
+        }
+        return b[1] - a[1] || a[0].localeCompare(b[0]);
+    });
+
+    if (entries.some(([, count]) => !Number.isInteger(count) || count < 0) ||
+        entries.reduce((sum, [, count]) => sum + count, 0) !== data.total) {
+        throw new Error("Invalid vehicle category counts.");
+    }
+
     const heading = document.createElement("h2");
     heading.textContent = "Vehicle statistics";
     result.appendChild(heading);
+    addRow("Total registered vehicles", data.total);
 
-    addRow("Total vehicles", data.total);
+    if (data.total === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent =
+            "No registered vehicles were found for the people in the database.";
+        result.appendChild(emptyMessage);
+        return;
+    }
 
-    // Vehicle by fuel type
-    addCategory("Vehicles by fuel type", data.fuel_types);
+    const chartHeading = document.createElement("h3");
+    chartHeading.textContent = selected.title;
+    result.appendChild(chartHeading);
+    let chartAvailable = false;
 
-    // Vehicle by brand
-    addCategory("Vehicles by brand", data.brands);
+    if (typeof Chart === "function") {
+        const chartArea = document.createElement("div");
+        chartArea.style.position = "relative";
+        chartArea.style.width = "100%";
+        chartArea.style.minWidth = "0";
+        chartArea.style.height = `${Math.max(320, entries.length * 28)}px`;
 
-    // Vehicle by color
-    addCategory("Vehicles by color", data.colors);
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", selected.title);
+        chartArea.appendChild(canvas);
+        result.appendChild(chartArea);
 
-    // Vehicle by manufacturer year
-    addCategory("Vehicles by manufacturer year", data.manufacturer_years);
+        try {
+            showVehicleStatistics.chart = new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: entries.map(([label]) => label),
+                    datasets: [{
+                        label: "Registered vehicles",
+                        data: entries.map(([, count]) => count),
+                        backgroundColor: "#2563eb",
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 },
+                            title: { display: true, text: "Number of vehicles" }
+                        },
+                        y: {
+                            ticks: { autoSkip: false },
+                            title: { display: true, text: selected.axis }
+                        }
+                    }
+                }
+            });
+            chartAvailable = true;
+        } catch (error) {
+            chartArea.remove();
+        }
+    }
+
+    if (!chartAvailable) {
+        const chartMessage = document.createElement("p");
+        chartMessage.textContent =
+            "Chart unavailable. Category counts are listed below.";
+        result.appendChild(chartMessage);
+    }
+
+    addCategory(`${selected.title} — counts`, Object.fromEntries(entries));
 }
+
+
 
 function addCategory(title, statistics) {
     const heading = document.createElement("h3");
